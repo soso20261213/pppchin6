@@ -828,7 +828,7 @@ body {
     '伏位+生氣': '等待與累積後人緣貴人逐步展開，保持開放就能接住助力。',
     '禍害+天醫': '開口生財格局：靠口才、表達與教學說服力變現，講得清楚又能拿得到回報。',
     '生氣+伏位': '好人緣與好心態穩定延續，宜把握貴人機會同時守住財庫。',
-    '生氣+生氣': '雙重強化貴人與人緣能量，交際與轉介順暢，記得做好收支分配避免順手散財。',
+    '生氣+生氣': '雙重強化貴人與人緣能量，轉介與合作機會加倍，記得篩選高價值連結。',
     '五鬼+伏位': '創意念頭與內心盤算容易持續醞釀，宜定期整理寫下避免想太多。'
   };
 
@@ -1060,9 +1060,26 @@ body {
       if (HEAL_RULES[key]) {
         pushCombo('吉凶制化', 'heal', lbl, HEAL_RULES[key]);
       }
-      // 兩星能量級數匹配
+      // 兩星能量級數匹配（區分不同雙星組合短句）
       if (a.cat === 'good' && b.cat === 'good' && a.star !== b.star && a.level <= 2 && b.level <= 2 && Math.abs(a.level - b.level) <= 1) {
-        pushCombo('級數匹配', 'heal', a.level + '級' + a.star + ' × ' + b.level + '級' + b.star, '兩顆強吉星能量級數相當（皆屬 1–2 級高能），能力與回報容易同步放大、相輔相成。');
+        var pairSetKey = [a.star, b.star].sort().join('+');
+        var matchMap = {
+          '天醫+延年': '專業變現與守成紀律同步到位（皆屬高能），既賺得到也留得住。',
+          '生氣+延年': '扛責實力與貴人資源雙雙在線，遇難題更容易借力突破。',
+          '天醫+生氣': '財緣與人緣並進，合作與推薦特別容易轉化為實質收益。'
+        };
+        pushCombo('級數匹配', 'heal', a.level + '級' + a.star + ' × ' + b.level + '級' + b.star, matchMap[pairSetKey] || '兩顆強吉星級數相當，能力與回報容易同步放大、相輔相成。');
+      }
+    }
+    // 全局「吉凶制化」：前段有強挑戰星，後段有多組強吉星承接緩衝
+    if (validPairs.length >= 3) {
+      var midIdx = Math.ceil(validPairs.length / 2);
+      var frontBad = validPairs.slice(0, midIdx).filter(function (it) { return it.cat === 'bad' && it.level <= 2; });
+      var backGood = validPairs.slice(1).filter(function (it) { return it.cat === 'good' && it.level <= 2; });
+      if (frontBad.length && backGood.length >= 2) {
+        var fb = frontBad[0];
+        var bgDesc = backGood.map(function (it) { return it.pair + it.star + (it.boost ? '(含5強化)' : ''); }).join('、');
+        pushCombo('吉凶制化', 'heal', '前段' + fb.pair + fb.star + ' → 後段強吉星承接', '後段具【' + bgDesc + '】等高能吉星，能有效緩衝並轉化前段' + fb.star + '的直率張力或波動，形成先磨後順的格局。');
       }
     }
     // 跨伏位組合（如 98禍害 → 88伏位 → 86天醫）
@@ -1359,13 +1376,24 @@ body {
       if (st === '伏位') return;
       var bc = bAn.counts[st] || 0, pc = phoneAn.counts[st] || 0;
       if (bc === 0 && pc > 0) {
-        var bestIt = phoneAn.validPairs.filter(function (it) { return it.star === st; }).sort(function (a, b) { return a.level - b.level; })[0];
-        var lv = bestIt ? bestIt.level : 4;
-        filled.push(st + '（' + (bestIt ? bestIt.pair + '・' + lv + '級' : pc + '組') + '，' + (lv <= 2 ? '有力補強' : '溫和補強') + '）');
+        var pItems = phoneAn.validPairs.filter(function (it) { return it.star === st; });
+        var bestLv = Math.min.apply(null, pItems.map(function (it) { return it.level; }));
+        var allLvSame = pItems.every(function (it) { return it.level === bestLv; });
+        var pairList = pItems.map(function (it) {
+          return (it.raw !== it.pair ? it.raw + '→' + it.pair : it.pair) + (it.boost ? '含5強化' : '') + (it.hidden ? '含0隱性' : '');
+        }).join('、');
+        var lvNote = allLvSame ? ('皆' + bestLv + '級') : ('最強' + bestLv + '級');
+        filled.push(st + '×' + pItems.length + '（' + pairList + '・' + lvNote + '，' + (bestLv <= 2 ? '有力補強' : '溫和補強') + '）');
       } else if (bc > 0 && pc > 0 && STAR_META[st].cat === 'bad') {
-        var bStrong = bAn.validPairs.some(function (it) { return it.star === st && it.level <= 2; });
-        if (bStrong || bc + pc >= 3) {
-          overlapBad.push('雙' + st + '疊加（本命' + bc + '組＋手機' + pc + '組）：' + (st === '禍害' ? '溝通易更直率，重要條件建議文字留存並留緩衝。' : st === '五鬼' ? '變動與靈感同步放大，宜固定作息與現金預備。' : st === '絕命' ? '衝勁加倍但波動也大，務必嚴守預算停損。' : '情緒與人情敏感度較高，留意界線。'));
+        var bItems = bAn.validPairs.filter(function (it) { return it.star === st; });
+        var phItems = phoneAn.validPairs.filter(function (it) { return it.star === st; });
+        var bBest = Math.min.apply(null, bItems.map(function (it) { return it.level; }));
+        var pBest = Math.min.apply(null, phItems.map(function (it) { return it.level; }));
+        var bTag = bItems.map(function (it) { return it.pair + '(' + it.level + '級)'; }).join('/');
+        var pTag = phItems.map(function (it) { return it.pair + '(' + it.level + '級)'; }).join('/');
+        var isStrongPair = (bBest <= 2 && pBest <= 2);
+        if (bBest <= 2 || pBest <= 2 || bc + pc >= 3) {
+          overlapBad.push((isStrongPair ? '強雙' : '雙') + st + '疊加（本命 ' + bTag + '＋手機 ' + pTag + '）：' + (st === '禍害' ? '雙方直率氣場相加，重要條件建議文字留存並留緩衝。' : st === '五鬼' ? '變動與靈感同步放大，宜固定作息與現金預備。' : st === '絕命' ? '衝勁加倍但波動也大，務必嚴守預算停損。' : '情緒與人情敏感度較高，留意界線。'));
         }
       } else if (bc > 0 && pc > 0 && STAR_META[st].cat === 'good') {
         overlapGood.push(st + '共振（本命' + bc + '＋手機' + pc + '組）');
@@ -1420,8 +1448,11 @@ body {
       return r.star + '（' + (bestIt ? bestIt.level + '級・' : '') + STAR_META[r.star].tension + '）';
     });
     var fusionLead = '這組數字呈現「' + tensionParts.join(' × ') + '」的複合張力：';
+    var openPair = an.validPairs[0];
     var b1 = isPhone
-      ? (fusionLead + '對外第一印象以【' + p + '】的節奏為主軸，' + pm.phoneTone + (sm ? ' 同時交織【' + s + '】' + STAR_META[s].tension + '的質感，溝通時既有立場又不失靈活。' : '') + (an.fuCnt > 0 ? ' 內含伏位延續，整體氣場偏向先穩後發。' : ''))
+      ? (openPair && openPair.cat === 'bad'
+          ? (fusionLead + '前段由【' + openPair.pair + openPair.star + '】打頭陣，第一印象偏' + STAR_META[openPair.star].tension + '；隨著溝通深入，中後段轉入【' + p + (sm ? '、' + s : '') + '】的穩健親和質感，屬於先鋒芒後圓融的氣場。')
+          : (fusionLead + '對外第一印象以【' + p + '】的節奏為主軸，' + pm.phoneTone + (sm ? ' 同時交織【' + s + '】' + STAR_META[s].tension + '的質感，溝通時既有立場又不失靈活。' : '') + (an.fuCnt > 0 ? ' 內含伏位延續，整體氣場偏向先穩後發。' : '')))
       : (fusionLead + '內在核心由【' + p + '】驅動，' + (sm ? '並與【' + s + '】相互牽引，' : '') + '在務實承擔與彈性調整之間擺盪，一旦找到清晰重心就能展現穩定爆發力。' + (an.activeBad.length ? ' 當中需留意【' + an.activeBad.map(function (r) { return r.star; }).join('、') + '】帶來的直率摩擦或變動消耗。' : ''));
 
     // 事業與財運：交集篩選 Top 3–4 精準方向（嚴格去重）
@@ -1484,7 +1515,7 @@ body {
         '<div class="stage-box"><div class="sg-lbl">前段・起步印象</div><div class="sg-code">' + esc(an.stages.front.code) + '</div><div class="sg-desc">' + esc(an.stages.front.txt) + '</div></div>' +
         '<div class="stage-box"><div class="sg-lbl">中段・處事手段</div><div class="sg-code">' + esc(an.stages.mid.code) + '</div><div class="sg-desc">' + esc(an.stages.mid.txt) + '</div></div>' +
         '<div class="stage-box"><div class="sg-lbl">後四碼・結果與留財</div><div class="sg-code">' + esc(an.stages.tail.code) + '</div><div class="sg-desc">' + esc(an.stages.tail.txt) + '</div></div>' +
-      '</div>';
+      '</div><div style="font-size:10.8px;color:var(--muted);text-align:center;margin-top:4px">※ 各段間保留銜接碼，供看清磁場過渡。</div>';
     }
 
     var headPrefix = isPhone ? '號碼格局：' : '命格：';
@@ -1512,6 +1543,9 @@ body {
       ? ['手機磁場解析', '核心氣場融合總論', '事業與財運交集方向', '對外人際與互動風格', '守財與使用建議']
       : ['先天綜合解析', '核心特質融合總論', '事業與財運交集方向', '感情與人際特質', '開運小建議'];
 
+    var tailIsWarn = parsed.tailZero || (an.lastValid && an.lastValid.cat === 'bad');
+    var tailBoxCls = tailIsWarn ? 'r-block cinn' : 'r-block gold';
+    var tailExpCls = tailIsWarn ? 'rb c' : 'rb';
     var rightHtml =
       '<section class="card reveal">' +
         '<h3 class="energy-title">' + titles[0] + '</h3>' +
@@ -1525,7 +1559,7 @@ body {
       '<section class="card reveal">' +
         '<h3 class="energy-title">關鍵磁場組合與進階格局（共 ' + an.combos.length + ' 組）</h3>' +
         '<div class="combo-list">' + combosHtml + '</div>' +
-        '<div class="r-block cinn" style="margin-top:10px"><h4>尾數收尾觀察</h4><p>' + esc(tailNote) + '</p></div>' +
+        '<div class="' + tailBoxCls + '" style="margin-top:10px"><h4>尾數收尾觀察</h4><p>' + esc(tailNote) + '</p></div>' +
       '</section>';
 
     var compData = null;
@@ -1596,7 +1630,7 @@ body {
       mode: mode, label: label, code: parsed.rawDigits, ruleText: ruleText,
       headPrefix: headPrefix, p: p, s: s, pm: pm, strongSummary: strongSummary,
       titles: titles, b1: b1, b2: b2, b3: b3, b4: b4,
-      combosHtml: combosHtml, tailNote: tailNote, stagesHtml: stagesHtml,
+      combosHtml: combosHtml, tailNote: tailNote, tailExpCls: tailExpCls, stagesHtml: stagesHtml,
       compData: compData, birthCtx: birthCtx, tlMetaNote: tlMetaNote, hasCommon22Fu: hasCommon22Fu,
       an: an, flowHtml: flowHtml, miniTraits: miniTraits, radarSvg: radarSvg,
       mmdd: mmdd, nowY: nowY
@@ -1775,19 +1809,41 @@ body {
     return hits;
   }
 
-  function extractDaxiangTip(daxiang) {
+  var HEX_ATTR_MAP = {
+    '乾為天':'開創','坤為地':'守成','水雷屯':'蓄勢','山水蒙':'沉澱','水天需':'蓄勢','天水訟':'僵局','地水師':'守成','水地比':'和合',
+    '風天小畜':'蓄勢','天澤履':'守成','地天泰':'和合','天地否':'僵局','天火同人':'和合','火天大有':'開創','地山謙':'守成','雷地豫':'開創',
+    '澤雷隨':'和合','山風蠱':'轉型','地澤臨':'開創','風地觀':'沉澱','火雷噬嗑':'轉型','山火賁':'守成','山地剝':'消耗','地雷復':'復歸',
+    '天雷無妄':'守成','山天大畜':'蓄勢','山雷頤':'沉澱','澤風大過':'消耗','坎為水':'消耗','離為火':'開創','澤山咸':'和合','雷風恆':'守成',
+    '天山遁':'沉澱','雷天大壯':'開創','火地晉':'開創','地火明夷':'消耗','風火家人':'和合','火澤睽':'僵局','水山蹇':'僵局','雷水解':'轉型',
+    '山澤損':'消耗','風雷益':'開創','澤天夬':'轉型','天風姤':'變動','澤地萃':'和合','地風升':'開創','澤水困':'消耗','水風井':'守成',
+    '澤火革':'轉型','火風鼎':'轉型','震為雷':'變動','艮為山':'沉澱','風山漸':'蓄勢','雷澤歸妹':'僵局','雷火豐':'開創','火山旅':'變動',
+    '巽為風':'和合','兌為澤':'和合','風水渙':'轉型','水澤節':'守成','風澤中孚':'和合','雷山小過':'守成','水火既濟':'守成','火水未濟':'轉型'
+  };
+
+  var DAXIANG_MODERN = {
+    '地雷復':'低谷初轉時先收斂外務、盤點底氣，不急著高調擴張。',
+    '震為雷':'遇到突發變動先穩住呼吸與核心，不讓一時驚慌打亂步調。',
+    '乾為天':'把目標拆成每天可落地的行動，穩步自強而不自滿。',
+    '坤為地':'先傾聽並承接大局需求，用耐心與包容累積長期信任。',
+    '水火既濟':'越是順利圓滿越要提前做好檢查與備案，防範微小疏漏。',
+    '火水未濟':'最後一哩路最忌急躁，先釐清角色位置再穩步收尾。',
+    '坎為水':'一次只專注解決眼前的一道關卡，保持常態作息與定力。',
+    '離為火':'維持清醒判斷力並持續溫和輸出，不讓情緒灼傷關係。',
+    '山地剝':'先止損減負、守住基本盤與身心，靜待下一輪空間打開。',
+    '地山謙':'實力越強越懂得低調分享，留空間給合作夥伴最能長久。',
+    '澤火革':'先做好共識溝通與備案清單，看準時機再穩步切換制度。',
+    '風火家人':'說話言之有物、作息與分工有章法，內部穩了外部就順。'
+  };
+
+  function extractDaxiangTip(daxiang, hexName) {
+    if (hexName && DAXIANG_MODERN[hexName]) return '落地心法：' + DAXIANG_MODERN[hexName];
     var m = String(daxiang || '').match(/(?:君子以|先王以|后以|上以|大人以)([^。]+)。?/);
-    return m ? ('落地心法：「' + m[1] + '」。') : '';
+    if (!m) return '';
+    return '落地心法：把「' + m[1] + '」轉成日常做法——先檢視自身可控的原則與節奏，再決定對外步調。';
   }
 
   function classifyHexAttr(hex) {
-    var s = (hex.name + hex.meaning + hex.advice);
-    if (/既濟|謙|恆|艮|井|節|頤/.test(hex.name) || /守成|收尾|維護|停止|節制/.test(s)) return '守成';
-    if (/乾|大有|晉|升|益|豐|大壯/.test(hex.name) || /開創|推進|上升|擴張/.test(s)) return '開創';
-    if (/坎|困|剝|明夷|大過|損/.test(hex.name) || /耗|考驗|壓力|受限|減法/.test(s)) return '消耗';
-    if (/否|訟|蹇|睽|歸妹/.test(hex.name) || /僵局|阻礙|分歧|停滯/.test(s)) return '僵局';
-    if (/革|鼎|蠱|解|渙|震|未濟/.test(hex.name) || /轉型|更新|整理|突破/.test(s)) return '轉型';
-    return '和合';
+    return HEX_ATTR_MAP[hex.name] || '轉型';
   }
 
   function classifyYaoDir(ci) {
@@ -1796,7 +1852,7 @@ body {
     return '審慎守成';
   }
 
-  function buildDynamicAdvice(res, cat, subCat) {
+  function buildDynamicAdvice(res, cat, subCat, struct) {
     var baseAttr = classifyHexAttr(res.baseHex);
     var chAttr = classifyHexAttr(res.chHex);
     var yaoDir = classifyYaoDir(res.yaoObj.ci);
@@ -1806,13 +1862,20 @@ body {
     var turnVerb = res.isYangToYin ? '陽變陰（剛勁收斂、化硬為柔）' : '陰變陽（柔順轉強、蓄勢轉動）';
 
     var steps = [];
-    // Step 1: 依本卦風險屬性
-    if (baseAttr === '消耗') steps.push('先幫自己減壓盤點：本卦「' + res.baseHex.name + '」屬消耗期，在【' + cat + subLbl + '】上先止漏並保護體力與資源。');
-    else if (baseAttr === '僵局') steps.push('停止正面硬碰：本卦「' + res.baseHex.name + '」偏僵局，在【' + cat + subLbl + '】上宜換角度或尋求客觀第三方緩衝。');
-    else if (baseAttr === '守成') steps.push('守住既有基本盤：本卦「' + res.baseHex.name + '」重在守成，【' + cat + subLbl + '】宜先做維護檢核而非大幅擴張。');
-    else if (baseAttr === '開創') steps.push('趁勢設定清晰目標：本卦「' + res.baseHex.name + '」動能充沛，【' + cat + subLbl + '】適合主動推進並定期檢視節度。');
-    else if (baseAttr === '轉型') steps.push('分階段汰舊更新：本卦「' + res.baseHex.name + '」帶轉型訊號，【' + cat + subLbl + '】先完成關鍵溝通再切換作法。');
-    else steps.push('以真誠凝聚共識：本卦「' + res.baseHex.name + '」利於和合，【' + cat + subLbl + '】宜透過坦誠互動深化信任。');
+    // Step 1: 依本卦精準屬性
+    var attrSteps = {
+      '復歸': '把握初轉生機：本卦「' + res.baseHex.name + '」屬復歸轉機期，在【' + cat + subLbl + '】上宜先確認回溫訊號、從小步正向習慣起步。',
+      '蓄勢': '先蓄積再出擊：本卦「' + res.baseHex.name + '」重在蓄勢，【' + cat + subLbl + '】宜趁等待期間補足資源與條件。',
+      '沉澱': '放慢節奏看清全貌：本卦「' + res.baseHex.name + '」宜沉澱，【' + cat + subLbl + '】先留白觀察、少急著表態定案。',
+      '變動': '在震盪中穩住核心：本卦「' + res.baseHex.name + '」帶變動訊號，【' + cat + subLbl + '】先穩住自身節奏與緊急備案。',
+      '消耗': '先幫自己減壓盤點：本卦「' + res.baseHex.name + '」屬消耗期，在【' + cat + subLbl + '】上先止漏並保護體力與資源。',
+      '僵局': '停止正面硬碰：本卦「' + res.baseHex.name + '」偏僵局，在【' + cat + subLbl + '】上宜換角度或尋求客觀第三方緩衝。',
+      '守成': '守住既有基本盤：本卦「' + res.baseHex.name + '」重在守成，【' + cat + subLbl + '】宜先做維護檢核而非大幅擴張。',
+      '開創': '趁勢設定清晰目標：本卦「' + res.baseHex.name + '」動能充沛，【' + cat + subLbl + '】適合主動推進並定期檢視節度。',
+      '轉型': '分階段汰舊更新：本卦「' + res.baseHex.name + '」帶轉型訊號，【' + cat + subLbl + '】先完成關鍵溝通再切換作法。',
+      '和合': '以真誠凝聚共識：本卦「' + res.baseHex.name + '」利於和合，【' + cat + subLbl + '】宜透過坦誠互動深化信任。'
+    };
+    steps.push(attrSteps[baseAttr] || attrSteps['轉型']);
 
     // Step 2: 依變爻吉凶方向 + 子情境
     if (yaoDir === '警示煞車') steps.push(res.yaoObj.label + '呈警示訊號：針對「' + (subCat || cat) + '」暫緩一次性的重押承諾，先確認邊界、備案與撤退條件。');
@@ -1822,15 +1885,41 @@ body {
     // Step 3: 依之卦方向落地
     steps.push('朝「' + res.chHex.name + '（' + chAttr + '）」收斂：' + res.chHex.advice);
 
-    // 因果連結轉化總結（禁止重複變爻白話）
-    var causal = '為何由「' + res.baseHex.name + '（' + baseAttr + '）」轉向「' + res.chHex.name + '（' + chAttr + '）」：' +
+    // 因果連結轉化總結（針對重點卦對精寫＋動態回退）
+    var pairKey = res.baseHex.name + '→' + res.chHex.name;
+    var specialCausal = {
+      '地雷復→震為雷': '從「地雷復（低谷初轉）」走向「震為雷（震動啟行）」，關鍵在於「震卦不喪匕鬯」——在接踵而來的變動與消息裡守住內心核心與原則不亂，才能把復歸的一點生機轉成真正穩健的行動力。',
+      '水火既濟→坎為水': '從「水火既濟（圓滿各就各位）」轉入「坎為水（重重考驗）」，提醒安穩後若缺少維護與戒心，小缺口會演變成持續壓力，宜回到一次解決一關的定力。',
+      '火水未濟→坎為水': '從「火水未濟（收尾關鍵）」轉向「坎為水（深層考驗）」，代表最後一哩路若因急躁大意，反而容易多走一段考驗期；先沉穩檢核細節最省力。'
+    };
+    var baseReasonMap = {
+      '復歸': '生機剛回溫後開始迎來外在連動與行動節奏',
+      '蓄勢': '能量累積到位後準備面對更明確的局面轉折',
+      '沉澱': '停步觀照後逐步釐清下一步的真正方向',
+      '變動': '突發消息震盪過後須重新整理秩序與重心',
+      '消耗': '過度耗損後需要重新整頓節奏與打穩地基',
+      '僵局': '舊方法遇阻而迫使視角與互動方式轉換',
+      '守成': '安穩到一個階段浮現需要細心維護的考驗',
+      '開創': '衝勁拉高後必須建立長期支撐與節度',
+      '轉型': '舊結構鬆動後迎來重新定型與落地',
+      '和合': '共識凝聚後準備踏入下一個實際驗證階段'
+    };
+    var causal = specialCausal[pairKey] || (
+      '為何由「' + res.baseHex.name + '（' + baseAttr + '）」轉向「' + res.chHex.name + '（' + chAttr + '）」：' +
       res.yaoObj.label + '位於' + posTxt + '，呈現' + turnVerb + '；當' +
-      (baseAttr === '消耗' ? '過度耗損後需要重新整頓節奏' : baseAttr === '僵局' ? '舊方法遇阻而迫使角度轉換' : baseAttr === '守成' ? '安穩到一個階段浮現細節考驗' : baseAttr === '開創' ? '衝勁拉高後必須建立長期支撐' : baseAttr === '轉型' ? '舊結構鬆動後迎來重新定型' : '關係與合作成熟後面臨下階段考驗') +
-      '，順著' + (res.isYangToYin ? '收斂與柔軟' : '積極與補位') + '推進，局勢便會自然落到「' + res.chHex.name + '」的格局。';
+      (baseReasonMap[baseAttr] || '局勢出現關鍵轉換') +
+      '，順著' + (res.isYangToYin ? '收斂與柔軟' : '積極與補位') + '推進，局勢便會自然落到「' + res.chHex.name + '」的格局。'
+    );
 
     var timing = (movPos <= 2 ? '短期（1–3 週見端倪）' : movPos <= 4 ? '中期（1–3 個月推移）' : '中長期（3–6 個月收斂）');
     var posture = yaoDir === '警示煞車' ? '先守後調' : (baseAttr === '開創' || yaoDir === '順勢推進') ? '穩中進攻' : '守成整頓';
-    var risk = yaoDir === '警示煞車' ? '急躁冒進／誤信表象' : baseAttr === '消耗' ? '身心透支／資源分散' : baseAttr === '僵局' ? '固執對立／溝通卡關' : '安逸鬆懈／忽略細節';
+    var risk = pairKey === '地雷復→震為雷' ? '隨波逐流或遇變驚慌'
+      : yaoDir === '警示煞車' ? '急躁冒進／誤信表象'
+      : baseAttr === '復歸' ? '急於高調擴張／半途而廢'
+      : baseAttr === '變動' ? '情緒被驚動／節奏失控'
+      : baseAttr === '消耗' ? '身心透支／資源分散'
+      : baseAttr === '僵局' ? '固執對立／溝通卡關'
+      : '安逸鬆懈／忽略細節';
 
     var q = '在【' + cat + subLbl + '】這個決定中，面對「' + res.baseHex.name + ' → ' + res.chHex.name + '」的轉換，我現在最該放下的是急著證明什麼，還是哪一項已經失衡的舊習慣？';
     return { steps: steps, causal: causal, timing: timing, posture: posture, risk: risk, q: q };
@@ -1889,8 +1978,15 @@ body {
     var subCat = state.subCat || '';
     var struct = analyzeHexStructure(res.baseLines);
     var glossHits = extractYaoGloss(res.yaoObj.ci);
-    var daxiangTip = extractDaxiangTip(res.baseHex.daxiang);
-    var dyn = buildDynamicAdvice(res, cat, subCat);
+    var daxiangTip = extractDaxiangTip(res.baseHex.daxiang, res.baseHex.name);
+    var dyn = buildDynamicAdvice(res, cat, subCat, struct);
+    var yingPartnerIdx = res.moving <= 3 ? (res.moving + 2) : (res.moving - 4);
+    var yingPartnerLabel = (window.HEX_YAOS && window.HEX_YAOS[res.upperNum + '-' + res.lowerNum] && window.HEX_YAOS[res.upperNum + '-' + res.lowerNum][yingPartnerIdx]) ? window.HEX_YAOS[res.upperNum + '-' + res.lowerNum][yingPartnerIdx].label : '';
+    var yingPairName = (res.moving === 1 || res.moving === 4) ? '初四正應' : (res.moving === 2 || res.moving === 5) ? '二五正應' : '三上正應';
+    var yingNote = struct.yingOk[res.moving - 1]
+      ? (' 【正應呼應】本爻與' + yingPartnerLabel + '形成「' + yingPairName + '」，代表內外呼應、自身堅持能接上支持或實質回應。')
+      : '';
+    var yaoMeaningFull = res.yaoObj.meaning + yingNote;
 
     var glossHtml = glossHits.length
       ? '<div class="gloss-list">' + glossHits.map(function (g) { return '<span class="gloss-pill' + (g.kind === 'good' ? ' good' : '') + '"><b>' + esc(g.term) + '</b>：' + esc(g.desc) + '</span>'; }).join('') + '</div>'
@@ -1939,7 +2035,7 @@ body {
       '<h3 class="energy-title">正統義理派白話解析</h3>' +
       '<div class="reading-list grid2">' +
         '<div class="r-block"><h4>當下處境（本卦・' + res.baseHex.name + '）</h4><p>' + esc(res.baseHex.meaning) + '</p></div>' +
-        '<div class="r-block cinn"><h4>字義與典故白話（' + movLbl + '・為主）</h4><p>' + esc(res.yaoObj.meaning) + '</p></div>' +
+        '<div class="r-block cinn"><h4>字義與典故白話（' + movLbl + '・為主）</h4><p>' + esc(yaoMeaningFull) + '</p></div>' +
         '<div class="r-block"><h4>發展趨勢（之卦・' + res.chHex.name + '）</h4><p>' + esc(res.chHex.meaning) + '</p></div>' +
         '<div class="r-block gold"><h4>【' + esc(cat + (subCat ? '・' + subCat : '')) + '】專屬行動建議</h4>' + stepsHtml + '</div>' +
       '</div>' +
@@ -1957,7 +2053,7 @@ body {
 
     state.lastIchingCtx = {
       res: res, cat: cat, subCat: subCat, qText: qText, movLbl: movLbl, mathHtml: mathHtml,
-      struct: struct, structHtml: structHtml, glossHtml: glossHtml, daxiangTip: daxiangTip, dyn: dyn,
+      struct: struct, structHtml: structHtml, glossHtml: glossHtml, daxiangTip: daxiangTip, yaoMeaningFull: yaoMeaningFull, dyn: dyn,
       dateCompact: dateCompact, dateSlash: dateSlash
     };
     state.lastIchingCopy = [
@@ -2126,7 +2222,7 @@ body {
       '<div class="rb"><h4>' + c.titles[3] + '</h4><p>' + esc(c.b3) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[4] + '</h4><p>' + esc(c.b4) + '</p></div></div></div>' +
       '<div class="card"><h3>關鍵磁場組合與進階格局（共 ' + c.an.combos.length + ' 組）</h3>' + c.combosHtml.replace(/combo-item/g, 'cb').replace(/combo-tag/g, 'ct') +
-      '<div class="rb c" style="margin-top:8px"><h4>尾數收尾觀察</h4><p>' + esc(c.tailNote) + '</p></div></div>';
+      '<div class="' + (c.tailExpCls || 'rb') + '" style="margin-top:8px"><h4>尾數收尾觀察</h4><p>' + esc(c.tailNote) + '</p></div></div>';
     if (c.mode === 'phone' && c.compData) {
       var cd = c.compData;
       body += '<div class="card"><h3>與本人命盤互補評析（生日 × 手機）</h3>' +
@@ -2181,7 +2277,7 @@ body {
       '<div class="ci" style="border-left-color:#1e4b40"><b>之卦卦辭（' + r.chHex.name + '）：</b>' + esc(r.chHex.ci) + '</div></div>' +
       '<div class="card"><h3>正統義理派白話解析</h3><div class="rg">' +
       '<div class="rb"><h4>當下處境（本卦・' + r.baseHex.name + '）</h4><p>' + esc(r.baseHex.meaning) + '</p></div>' +
-      '<div class="rb c"><h4>字義與典故白話（' + x.movLbl + '・為主）</h4><p>' + esc(r.yaoObj.meaning) + '</p></div>' +
+      '<div class="rb c"><h4>字義與典故白話（' + x.movLbl + '・為主）</h4><p>' + esc(x.yaoMeaningFull || r.yaoObj.meaning) + '</p></div>' +
       '<div class="rb"><h4>發展趨勢（之卦・' + r.chHex.name + '）</h4><p>' + esc(r.chHex.meaning) + '</p></div>' +
       '<div class="rb"><h4>【' + esc(catFull) + '】專屬行動建議</h4>' + stepsHtml + '</div></div></div>' +
       (note ? '<div class="card"><h3>事後驗證筆記</h3><p style="margin:0;font-size:13.2px">' + esc(note) + '</p></div>' : '');
