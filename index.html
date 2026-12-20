@@ -217,9 +217,9 @@ body {
 .summary-head p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
 .rule-note { margin: 0 0 10px; font-size: 11.8px; color: var(--muted); text-align: center; background: #f4efe5; border-radius: 8px; padding: 4px 8px; border: 1px solid var(--line); }
 
-.flow-wrap { display: flex; align-items: flex-start; justify-content: flex-start; flex-wrap: wrap; gap: 10px 4px; padding: 6px 2px 2px; }
+.flow-wrap { display: flex; align-items: flex-start; justify-content: flex-start; flex-wrap: wrap; gap: 8px 1px; padding: 6px 0 2px; }
 @media (min-width: 520px) { .flow-wrap { justify-content: center; } }
-.flow-node { flex: 0 0 auto; text-align: center; min-width: 60px; max-width: 96px; }
+.flow-node { flex: 0 0 auto; text-align: center; min-width: 50px; max-width: 82px; }
 .flow-pill {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-width: 50px; height: 34px; padding: 0 10px; border-radius: 999px;
@@ -238,7 +238,7 @@ body {
 .flow-meta { display: block; font-size: 10px; color: var(--muted); font-weight: 600; line-height: 1.25; }
 .flow-meta.bad { color: var(--bad-jue); }
 .flow-meta.boost { color: #2f6b47; font-weight: 700; }
-.flow-arrow { color: #b4a282; font-size: 13px; padding-top: 8px; flex-shrink: 0; }
+.flow-arrow { color: #b4a282; font-size: 11px; padding-top: 9px; flex-shrink: 0; margin: 0 -1px; }
 
 /* 3-Segment Energy Ratio + Radar */
 .energy-grid { display: grid; grid-template-columns: 1fr 164px; gap: 12px; align-items: center; }
@@ -577,7 +577,7 @@ body {
           </div>
         </div>
         <div class="ref-row">
-          <div class="ref-lbl bad">凶星</div>
+          <div class="ref-lbl bad">挑戰星</div>
           <div class="ref-pills">
             <div class="ref-item"><span class="ref-pill" style="background:var(--bad-jue)">絕命</span><span class="ref-sub">投資</span></div>
             <div class="ref-item"><span class="ref-pill" style="background:var(--bad-wu)">五鬼</span><span class="ref-sub">變動</span></div>
@@ -1143,6 +1143,15 @@ body {
       var p = pt(i, k);
       return p[0].toFixed(1) + ',' + p[1].toFixed(1);
     }).join(' ');
+    var dots = STAR_ORDER.map(function (s, i) {
+      var cnt = counts[s] || 0;
+      if (cnt === 0) return '';
+      var k = Math.min(1, (weights[s] || 0) / maxW);
+      var p = pt(i, k);
+      var c = STAR_META[s].cat;
+      var col = c === 'good' ? '#1e4b40' : c === 'fu' ? '#8c6e34' : '#8d4239';
+      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.7" fill="' + col + '" stroke="#faf6ee" stroke-width="0.9"/>';
+    }).join('');
     var labels = STAR_ORDER.map(function (s, i) {
       var p = pt(i, 1.38);
       var c = STAR_META[s].cat;
@@ -1152,7 +1161,7 @@ body {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 164" width="164" height="164" role="img" aria-label="八星能量雷達圖">' +
       rings + axes +
       '<polygon points="' + poly + '" fill="rgba(184,145,78,0.34)" stroke="#b8914e" stroke-width="1.6" stroke-linejoin="round"/>' +
-      labels + '</svg>';
+      dots + labels + '</svg>';
   }
 
   /**
@@ -1302,15 +1311,18 @@ body {
       var isBad = it.cat === 'bad', isFu = it.cat === 'fu';
       var pillCls = isBad ? ' bad' : isFu ? ' fu' : '';
       var dotCls = isBad ? 'bad' : isFu ? 'fu' : '';
-      var metaParts = [];
-      if (it.raw !== it.pair) metaParts.push(it.raw + '→' + it.pair);
-      if (it.boost) metaParts.push('強化');
-      if (it.hidden) metaParts.push('隱性');
-      if (it.inheritFrom) metaParts.push('承接' + it.inheritFrom);
-      if (it.level) metaParts.push(it.level + '級');
+      var line1 = [];
+      if (it.raw !== it.pair) line1.push(it.raw + '→' + it.pair);
+      if (it.level) line1.push(it.level + '級');
+      var line2 = [];
+      if (it.boost) line2.push('強化');
+      if (it.zeroCnt >= 2) line2.push('雙0·極隱');
+      else if (it.hidden) line2.push('隱性');
+      if (it.inheritFrom) line2.push('承接' + it.inheritFrom);
+      var metaHtml = (line1.length ? esc(line1.join('・')) : '') + (line2.length ? (line1.length ? '<br>' : '') + esc(line2.join('・')) : '');
       return '<div class="flow-node"><div class="flow-pill' + pillCls + '">' + it.pair + '<span class="flow-dot ' + dotCls + '"></span></div>' +
         '<span class="flow-star">' + it.star + '</span>' +
-        '<span class="flow-meta' + (isBad ? ' bad' : it.boost ? ' boost' : '') + '">' + esc(metaParts.join('·')) + '</span></div>' + arrow;
+        '<span class="flow-meta' + (isBad ? ' bad' : it.boost ? ' boost' : '') + '">' + metaHtml + '</span></div>' + arrow;
     }).join('');
   }
 
@@ -1462,9 +1474,9 @@ body {
       '<section class="card reveal">' +
         '<div class="energy-grid">' +
           '<div><h3 class="energy-title">三段式能量比例與分佈</h3>' +
-          '<div class="energy-stats"><span class="g">吉星 ' + an.goodPctStr + '%</span><span class="f">伏位(延續) ' + an.fuPctStr + '%</span><span class="b">凶星 ' + an.badPctStr + '%</span></div>' +
+          '<div class="energy-stats"><span class="g">吉星 ' + an.goodPctStr + '%</span><span class="f">伏位(延續) ' + an.fuPctStr + '%</span><span class="b">挑戰星（原稱凶星） ' + an.badPctStr + '%</span></div>' +
           '<div class="ratio-track"><div class="ratio-g" style="width:' + an.goodPct + '%"></div><div class="ratio-f" style="width:' + an.fuPct + '%"></div><div class="ratio-b" style="width:' + an.badPct + '%"></div></div>' +
-          '<div class="weight-note">能量加權參考：吉星 <b>' + an.wGoodPctStr + '%</b>・伏位 <b>' + an.wFuPctStr + '%</b>・凶星 <b>' + an.wBadPctStr + '%</b><br>※ 雷達圖採能量加權口徑（1級=4→4級=1，5強化×1.3，0隱性×0.78）</div>' +
+          '<div class="weight-note">能量加權參考：吉星 <b>' + an.wGoodPctStr + '%</b>・伏位 <b>' + an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + an.wBadPctStr + '%</b><br>※ 雷達圖採能量加權口徑（1級=4→4級=1，5強化×1.3，0隱性×0.78）</div>' +
           '<div class="energy-mini-traits">' + miniTraits + '</div></div>' +
           '<div class="radar-wrap">' + radarSvg + '</div>' +
         '</div>' +
@@ -1540,7 +1552,7 @@ body {
       ruleText,
       headPrefix + p + (s ? ' × ' + s : '') + '・' + pm.motto,
       '拆解流：' + seqText,
-      '三段比例：吉星 ' + an.goodPctStr + '%｜伏位(延續) ' + an.fuPctStr + '%｜凶星 ' + an.badPctStr + '%',
+      '三段比例：吉星 ' + an.goodPctStr + '%｜伏位(延續) ' + an.fuPctStr + '%｜挑戰星（原稱凶星） ' + an.badPctStr + '%',
       '',
       '▸ ' + titles[1] + '：' + b1,
       '▸ ' + titles[2] + '：' + b2,
@@ -2012,10 +2024,10 @@ body {
       '.card{background:#faf6ee;border:1px solid #ddd2bf;border-radius:14px;padding:15px 17px;break-inside:avoid;page-break-inside:avoid}' +
       '.card h2,.card h3{margin:0 0 8px;font-family:"Noto Serif TC",serif;color:#15352d}' +
       '.rn{font-size:12px;color:#6c6356;background:#f4efe5;border:1px solid #ddd2bf;border-radius:8px;padding:5px 9px;margin:0 0 10px}' +
-      '.fl{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px 4px}' +
-      '.fn{text-align:center;min-width:58px}.fp{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:33px;padding:0 9px;border-radius:999px;background:#efe2c6;border:1px solid #c9b080;font-weight:900;font-size:15.5px}' +
-      '.fp.b{background:#f3dad4;border-color:#c79a91;color:#8d4239}.fp.f{background:#ebe4d5;border-color:#bfb192;color:#6e5932}.fp.t0{background:#eceae5;border:1px dashed #9d998f;font-size:13px}' +
-      '.fs{display:block;font-size:11px;font-weight:700;margin-top:3px}.fm{display:block;font-size:9.5px;color:#6c6356}.fa{padding-top:7px;color:#b4a282}' +
+      '.fl{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px 1px}' +
+      '.fn{text-align:center;min-width:48px;max-width:78px}.fp{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:31px;padding:0 7px;border-radius:999px;background:#efe2c6;border:1px solid #c9b080;font-weight:900;font-size:15px}' +
+      '.fp.b{background:#f3dad4;border-color:#c79a91;color:#8d4239}.fp.f{background:#ebe4d5;border-color:#bfb192;color:#6e5932}.fp.t0{background:#eceae5;border:1px dashed #9d998f;font-size:12.5px}' +
+      '.fs{display:block;font-size:10.8px;font-weight:700;margin-top:2px}.fm{display:block;font-size:9px;color:#6c6356;line-height:1.25}.fa{padding-top:7px;color:#b4a282;font-size:11px;margin:0 -1px}' +
       '.eg{display:grid;grid-template-columns:1fr 164px;gap:12px;align-items:center}' +
       '.bar{height:12px;border-radius:999px;overflow:hidden;display:flex;background:#e5dccb;margin:8px 0}.bg{background:#1e4b40}.bf{background:#b8914e}.bb{background:#8d4239}' +
       '.mt{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px;font-size:12px;color:#6c6356}.mt b{color:#2c2620}' +
@@ -2063,22 +2075,24 @@ body {
       var arr = i < c.an.parsed.items.length - 1 ? '<span class="fa">→</span>' : '';
       if (it.isTail0) return '<div class="fn"><div class="fp t0">' + it.pair + '</div><span class="fs">收斂提醒</span><span class="fm">不計吉星</span></div>' + arr;
       var cls = it.cat === 'bad' ? ' b' : it.cat === 'fu' ? ' f' : '';
-      var meta = [];
-      if (it.raw !== it.pair) meta.push(it.raw + '→' + it.pair);
-      if (it.boost) meta.push('強化');
-      if (it.hidden) meta.push('隱性');
-      if (it.inheritFrom) meta.push('承接' + it.inheritFrom);
-      if (it.level) meta.push(it.level + '級');
-      return '<div class="fn"><div class="fp' + cls + '">' + it.pair + '</div><span class="fs">' + it.star + '</span><span class="fm">' + esc(meta.join('·')) + '</span></div>' + arr;
+      var l1 = [], l2 = [];
+      if (it.raw !== it.pair) l1.push(it.raw + '→' + it.pair);
+      if (it.level) l1.push(it.level + '級');
+      if (it.boost) l2.push('強化');
+      if (it.zeroCnt >= 2) l2.push('雙0·極隱');
+      else if (it.hidden) l2.push('隱性');
+      if (it.inheritFrom) l2.push('承接' + it.inheritFrom);
+      var mHtml = (l1.length ? esc(l1.join('・')) : '') + (l2.length ? (l1.length ? '<br>' : '') + esc(l2.join('・')) : '');
+      return '<div class="fn"><div class="fp' + cls + '">' + it.pair + '</div><span class="fs">' + it.star + '</span><span class="fm">' + mHtml + '</span></div>' + arr;
     }).join('');
     var body =
       '<div class="card" style="text-align:center"><h2>' + c.headPrefix + c.p + (c.s ? ' × ' + c.s : '') + '・' + c.pm.motto + '</h2>' +
       '<p class="rn">' + esc(c.ruleText) + '｜重點強能量：' + esc(c.strongSummary) + '</p><div class="fl">' + fl + '</div>' +
       (c.stagesHtml ? c.stagesHtml.replace(/stage-grid/g,'sg').replace(/stage-box/g,'sb').replace(/sg-lbl/g,'st-lbl').replace(/sg-code/g,'st-c').replace(/sg-desc/g,'st-d') : '') + '</div>' +
       '<div class="card"><div class="eg"><div><h3>三段式能量比例與分佈</h3>' +
-      '<div style="font-size:12.8px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPctStr + '%</span>・<span style="color:#8c6e34">伏位 ' + c.an.fuPctStr + '%</span>・<span style="color:#8d4239">凶星 ' + c.an.badPctStr + '%</span></div>' +
+      '<div style="font-size:12.8px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPctStr + '%</span>・<span style="color:#8c6e34">伏位 ' + c.an.fuPctStr + '%</span>・<span style="color:#8d4239">挑戰星（原稱凶星） ' + c.an.badPctStr + '%</span></div>' +
       '<div class="bar"><div class="bg" style="width:' + c.an.goodPct + '%"></div><div class="bf" style="width:' + c.an.fuPct + '%"></div><div class="bb" style="width:' + c.an.badPct + '%"></div></div>' +
-      '<div class="wn">能量加權參考：吉星 ' + c.an.wGoodPctStr + '%・伏位 ' + c.an.wFuPctStr + '%・凶星 ' + c.an.wBadPctStr + '%（雷達圖採加權口徑）</div>' +
+      '<div class="wn">能量加權參考：吉星 ' + c.an.wGoodPctStr + '%・伏位 ' + c.an.wFuPctStr + '%・挑戰星（原稱凶星） ' + c.an.wBadPctStr + '%（雷達圖採加權口徑）</div>' +
       '<div class="mt">' + c.miniTraits + '</div></div><div style="text-align:center">' + c.radarSvg + '</div></div></div>' +
       '<div class="card"><h3>' + c.titles[0] + '</h3><div class="rg">' +
       '<div class="rb"><h4>' + c.titles[1] + '</h4><p>' + esc(c.b1) + '</p></div>' +
