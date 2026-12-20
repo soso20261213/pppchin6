@@ -1349,8 +1349,8 @@ body {
       }
     });
     var summary = '';
-    if (filled.length && !overlapBad.length) summary = '這支手機與本命盤相當互補，能自然補上原本較少的能量，且沒有疊加高風險凶星。';
-    else if (filled.length && overlapBad.length) summary = '整體具互補亮點（能補缺），但同時疊加了原本就偏強的凶星特質，使用上重在掌握溝通與風控節奏。';
+    if (filled.length && !overlapBad.length) summary = '這支手機與本命盤相當互補，能自然補上原本較少的能量，且沒有疊加高風險挑戰星。';
+    else if (filled.length && overlapBad.length) summary = '整體具互補亮點（能補缺），但同時疊加了原本就偏強的挑戰星特質，使用上重在掌握溝通與風控節奏。';
     else if (overlapBad.length) summary = '此號偏強化本命原有張力，未明顯補缺，建議搭配另一組較溫和的連絡方式平衡使用。';
     else summary = '此號與本命能量走向相近，呈現穩健延續的效果。';
     return {
@@ -1368,7 +1368,7 @@ body {
       '<p class="tl-desc" style="margin-bottom:8px"><b>總評：</b>' + esc(comp.summary) + '</p>' +
       '<div class="reading-list grid2">' +
         '<div class="r-block"><h4>本命缺失補強</h4><p>' + esc(comp.filled.length ? comp.filled.join('；') : '本命主要缺項於此號未明顯補上。') + '</p></div>' +
-        '<div class="r-block cinn"><h4>強凶星疊加提醒</h4><p>' + esc(comp.overlapBad.length ? comp.overlapBad.join('；') : '未出現高強度凶星重複疊加，風險相對溫和。') + '</p></div>' +
+        '<div class="r-block cinn"><h4>強挑戰星疊加提醒</h4><p>' + esc(comp.overlapBad.length ? comp.overlapBad.join('；') : '未出現高強度挑戰星重複疊加，風險相對溫和。') + '</p></div>' +
       '</div>' +
       (comp.overlapGood.length ? '<div class="weight-note">適配亮點：' + esc(comp.overlapGood.join('、')) + '</div>' : '') +
     '</section>';
@@ -2107,7 +2107,7 @@ body {
         '<p class="rn">比對生日：' + esc(cd.birthPretty) + '</p>' +
         '<p style="margin:0 0 8px;font-size:12.8px"><b>總評：</b>' + esc(cd.summary) + '</p>' +
         '<div class="rg"><div class="rb"><h4>本命缺失補強</h4><p>' + esc(cd.filled.length ? cd.filled.join('；') : '本命主要缺項於此號未明顯補上。') + '</p></div>' +
-        '<div class="rb c"><h4>強凶星疊加提醒</h4><p>' + esc(cd.overlapBad.length ? cd.overlapBad.join('；') : '未出現高強度凶星重複疊加。') + '</p></div></div>' +
+        '<div class="rb c"><h4>強挑戰星疊加提醒</h4><p>' + esc(cd.overlapBad.length ? cd.overlapBad.join('；') : '未出現高強度挑戰星重複疊加。') + '</p></div></div>' +
         (cd.overlapGood.length ? '<div class="wn">適配亮點：' + esc(cd.overlapGood.join('、')) + '</div>' : '') + '</div>';
     }
     if (c.mode === 'birth' && c.mmdd) {
