@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="40" fill="#1f4e46"/>
-  <rect x="14" y="14" width="164" height="164" rx="30" fill="none" stroke="#d4b986" stroke-width="3" opacity="0.85"/>
-  <circle cx="96" cy="96" r="52" fill="none" stroke="#d4b986" stroke-width="2.5"/>
-  <text x="96" y="114" text-anchor="middle" font-family="serif" font-size="60" font-weight="700" fill="#f6f2e9">易</text>
+  <rect width="192" height="192" rx="34" fill="#111111"/>
+  <rect x="10" y="10" width="172" height="172" rx="26" fill="none" stroke="#c8a86b" stroke-width="2" opacity="0.32"/>
+  <text x="96" y="130" text-anchor="middle" font-family="'Noto Serif TC', 'DFKai-SB', 'BiauKai', 'PMingLiU', serif" font-size="112" font-weight="700" fill="#d8b97c">易</text>
 </svg>
