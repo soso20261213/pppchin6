@@ -310,6 +310,45 @@ body {
   box-shadow: var(--shadow-sm);
 }
 .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-row-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 540px) { .btn-row-3 { grid-template-columns: repeat(3, 1fr); gap: 10px; } }
+.print-head { display: none; }
+
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: #fff !important; background-image: none !important; padding: 0 !important; color: #222 !important; }
+  .app { max-width: 100% !important; gap: 12px !important; }
+  .header-row, .gold-card, .btn-row-2, .btn-row-3, .yr-query, .icon-btn, .loader-box, .toast, #ichingJournalWrap, .footer, [aria-label="八星磁場對照速覽"] { display: none !important; }
+  .print-head {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #c8a258;
+    margin-bottom: 4px;
+  }
+  .print-head .brand-logo { width: 42px; height: 42px; font-size: 24px; box-shadow: none !important; }
+  .print-head h2 { margin: 0; font-family: "Noto Serif TC", serif; font-size: 20px; color: #1a1a1a; }
+  .print-head p { margin: 2px 0 0; font-size: 11.5px; color: #666; }
+  .workspace-grid { display: block !important; }
+  .col-stack { gap: 10px !important; }
+  .card {
+    background: #fff !important;
+    border: 1px solid #d8ceb8 !important;
+    box-shadow: none !important;
+    padding: 14px 16px !important;
+    margin-bottom: 10px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .r-block, .tl-item, .hex-compare, .energy-grid, .hex-box {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .reading-list.grid2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .reveal { opacity: 1 !important; transform: none !important; animation: none !important; }
+}
 
 .err-msg { color: var(--cinnabar); font-size: 12.5px; font-weight: 700; margin: 8px 0 0; text-align: center; }
 
@@ -614,6 +653,13 @@ body {
 </head>
 <body>
 <div class="app">
+  <div class="print-head" id="printHead">
+    <div class="brand-logo" aria-hidden="true">易</div>
+    <div>
+      <h2 id="printHeadTitle">數字易經・生命密碼 解析報告</h2>
+      <p id="printHeadDate"></p>
+    </div>
+  </div>
   <div class="header-row">
     <header class="hero">
       <div class="brand-logo" aria-hidden="true">易</div>
@@ -1033,7 +1079,7 @@ body {
   }
 
   // === Tab Navigation ===
-  var state = { tab: 'birth', lastCopy: '', lastFile: '數字易經報告.txt', mmdd: '0515', cat: '事業', lastIchingCopy: '' };
+  var state = { tab: 'birth', lastCopy: '', lastFile: '數字易經報告.txt', mmdd: '0515', cat: '事業', lastIchingCopy: '', lastNumCtx: null, lastIchingCtx: null, customYears: [] };
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.tab = btn.getAttribute('data-tab');
@@ -1146,9 +1192,10 @@ body {
       '</section>';
     }
 
-    rightHtml += '<div class="btn-row-2 reveal">' +
-      '<button type="button" class="btn-ink" id="btnDownload">下載完整報告</button>' +
-      '<button type="button" class="btn-outline" id="btnCopy">複製分享</button>' +
+    rightHtml += '<div class="btn-row-3 reveal">' +
+      '<button type="button" class="btn-outline" id="btnCopy">一鍵複製</button>' +
+      '<button type="button" class="btn-outline" id="btnPrintNum">列印／另存 PDF</button>' +
+      '<button type="button" class="btn-ink" id="btnExportNumHtml">下載網頁檔 (.html)</button>' +
     '</div>';
 
     var seqText = items.map(function (it) { return it.pair + '(' + it.star + '・' + it.level + '級' + (it.note ? '・' + it.note : '') + ')'; }).join(' → ');
@@ -1166,28 +1213,31 @@ body {
     ];
     if (yLines.length) lines = lines.concat(['', '【未來流年運勢】'], yLines);
     state.lastCopy = lines.join('\n');
-    state.lastFile = '數字易經-' + code + '.txt';
+    state.lastFile = (mode === 'birth' ? '生日密碼_' : '手機磁場_') + code + '.html';
+    state.customYears = [];
+    state.lastNumCtx = {
+      mode: mode, label: label, code: code, hour: mode === 'birth' ? (inHour.value || '') : '',
+      mmdd: mmdd, items: items, an: an, p: p, s: s, pm: pm, sm: sm,
+      flowHtml: flowHtml, miniTraits: miniTraits,
+      radarSvg: buildRadarSvg(an.weights, an.maxW),
+      nowY: nowY
+    };
 
     document.getElementById('numLeftSlot').innerHTML = leftHtml;
     document.getElementById('numRightSlot').innerHTML = rightHtml;
 
     document.getElementById('btnTopShare').addEventListener('click', function () { copyText(state.lastCopy, '已複製解析報告文字'); });
     document.getElementById('btnCopy').addEventListener('click', function () { copyText(state.lastCopy, '已複製解析報告文字'); });
-    document.getElementById('btnDownload').addEventListener('click', function () {
-      var blob = new Blob([state.lastCopy], { type: 'text/plain;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = state.lastFile;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      toast('已下載完整報告');
-    });
+    document.getElementById('btnPrintNum').addEventListener('click', function () { triggerPrint((mode === 'birth' ? '生日密碼' : '手機磁場') + '｜' + label + ' 解析報告'); });
+    document.getElementById('btnExportNumHtml').addEventListener('click', function () { exportNumStandaloneHtml(); });
     var btnYr = document.getElementById('btnYr');
     if (btnYr) {
       btnYr.addEventListener('click', function () {
         var yv = parseInt(document.getElementById('customYr').value, 10);
         var out = document.getElementById('customYrOut');
         if (isNaN(yv) || yv < 1000 || yv > 9999) { out.innerHTML = '<p class="err-msg">請輸入 4 碼西元年份。</p>'; return; }
-        out.innerHTML = '<div class="tl-list">' + renderTimelineItem(yv, state.mmdd) + '</div>';
+        if (state.customYears.indexOf(yv) === -1) state.customYears.push(yv);
+        out.innerHTML = '<div class="tl-list">' + state.customYears.map(function (yr) { return renderTimelineItem(yr, state.mmdd); }).join('') + '</div>';
       });
     }
   }
@@ -1377,9 +1427,23 @@ body {
         '<div class="r-block"><h4>發展趨勢（之卦・' + res.chHex.name + '）</h4><p>' + res.chHex.meaning + '</p></div>' +
         '<div class="r-block"><h4>處世與行動建議</h4><p>' + actionTxt + '</p></div>' +
       '</div>' +
-      '<div style="margin-top:12px"><button type="button" class="btn-ink" style="width:100%" id="btnIchingCopy">一鍵複製解卦摘要</button></div>' +
+      '<div class="btn-row-3" style="margin-top:12px">' +
+        '<button type="button" class="btn-outline" id="btnIchingCopy">一鍵複製</button>' +
+        '<button type="button" class="btn-outline" id="btnIchingPrint">列印／另存 PDF</button>' +
+        '<button type="button" class="btn-ink" id="btnIchingExportHtml">下載網頁檔 (.html)</button>' +
+      '</div>' +
     '</section>' +
     '<div id="ichingJournalWrap" class="reveal">' + renderJournalHtml() + '</div>';
+
+    var now = new Date();
+    var dateCompact = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    var dateSlash = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0');
+
+    state.lastIchingCtx = {
+      res: res, cat: cat, qText: qText, movName: movName,
+      turnTxt: turnTxt, actionTxt: actionTxt,
+      dateCompact: dateCompact, dateSlash: dateSlash
+    };
 
     state.lastIchingCopy = [
       '【心易問卦】' + cat + (qText ? '｜' + qText : ''),
@@ -1394,9 +1458,7 @@ body {
 
     if (saveRecord) {
       var list = loadHistory();
-      var now = new Date();
-      var ds = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0');
-      list.unshift({ date: ds, cat: cat, q: qText, n1: res.n1, n2: res.n2, n3: res.n3, baseName: res.baseHex.name, chName: res.chHex.name, movName: movName, note: '' });
+      list.unshift({ date: dateSlash, cat: cat, q: qText, n1: res.n1, n2: res.n2, n3: res.n3, baseName: res.baseHex.name, chName: res.chHex.name, movName: movName, note: '' });
       saveHistory(list);
     }
 
@@ -1404,6 +1466,8 @@ body {
     document.getElementById('ichingRightSlot').innerHTML = rightHtml;
     document.getElementById('btnIchingCopy').addEventListener('click', function () { copyText(state.lastIchingCopy, '已複製解卦摘要'); });
     document.getElementById('btnIchingCopyTop').addEventListener('click', function () { copyText(state.lastIchingCopy, '已複製解卦摘要'); });
+    document.getElementById('btnIchingPrint').addEventListener('click', function () { triggerPrint('心易問卦｜' + res.baseHex.name + ' → ' + res.chHex.name); });
+    document.getElementById('btnIchingExportHtml').addEventListener('click', function () { exportIchingStandaloneHtml(); });
     bindJournalEvents();
   }
 
@@ -1421,6 +1485,151 @@ body {
     renderIchingResult(res, state.cat, qText, true);
     toast('已完成排卦並存入紀錄本');
   });
+
+  function todayLabel() {
+    var d = new Date();
+    return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function triggerPrint(title) {
+    document.getElementById('printHeadTitle').textContent = title;
+    document.getElementById('printHeadDate').textContent = '查詢日期：' + todayLabel() + '｜數字易經・生命密碼';
+    toast('請於列印視窗選擇「另存為 PDF」');
+    setTimeout(function () { window.print(); }, 250);
+  }
+
+  function buildLogoSvg() {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">' +
+      '<rect width="64" height="64" rx="14" fill="#111111"/>' +
+      '<rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#c8a86b" stroke-width="1" opacity="0.4"/>' +
+      '<text x="32" y="44" text-anchor="middle" font-family="serif" font-size="38" font-weight="700" fill="#d8b97c">易</text>' +
+    '</svg>';
+  }
+
+  function buildYaoSvg(lines, moving) {
+    var w = 136, h = 114, rects = '';
+    for (var i = 0; i < 6; i++) {
+      var lineNum = i + 1;
+      var y = h - 18 - i * 18;
+      var isMov = lineNum === moving;
+      var fill = isMov ? '#a63d33' : '#2c2620';
+      if (lines[i] === 1) {
+        rects += '<rect x="18" y="' + y + '" width="96" height="9" rx="3" fill="' + fill + '"/>';
+      } else {
+        rects += '<rect x="18" y="' + y + '" width="42" height="9" rx="3" fill="' + fill + '"/>' +
+                 '<rect x="72" y="' + y + '" width="42" height="9" rx="3" fill="' + fill + '"/>';
+      }
+      rects += '<text x="8" y="' + (y + 8) + '" font-size="9" font-weight="700" fill="' + (isMov ? '#a63d33' : '#6c6356') + '" text-anchor="middle">' + lineNum + '</text>';
+      if (isMov) {
+        rects += '<circle cx="126" cy="' + (y + 4.5) + '" r="3.5" fill="#a63d33"/>';
+      }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="136" height="114">' + rects + '</svg>';
+  }
+
+  function buildStandaloneHtml(pageTitle, subtitle, bodyHtml) {
+    var css =
+      '*{box-sizing:border-box}body{margin:0;padding:24px 16px 40px;background:#efe8da;color:#2c2620;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}' +
+      '.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}' +
+      '.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1.5px solid #c8a258;flex-wrap:wrap}' +
+      '.hd-l{display:flex;align-items:center;gap:12px}' +
+      '.hd h1{margin:0;font-family:"Noto Serif TC",serif;font-size:22px;color:#15352d}' +
+      '.hd p{margin:2px 0 0;font-size:12.5px;color:#6c6356}' +
+      '.pbtn{border:1px solid #1e4b40;background:#1e4b40;color:#f8f4ea;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer}' +
+      '.card{background:#faf6ee;border:1px solid #ddd2bf;border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(64,49,28,.06);break-inside:avoid;page-break-inside:avoid}' +
+      '.card h2,.card h3{margin:0 0 8px;font-family:"Noto Serif TC",serif;color:#15352d}' +
+      '.flow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px 4px;margin-top:8px}' +
+      '.fn{text-align:center;min-width:54px}.fp{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:34px;padding:0 9px;border-radius:999px;background:linear-gradient(180deg,#faf3e4,#e7d7b7);border:1px solid #c9b080;font-weight:900;font-size:16px}' +
+      '.fp.bad{background:linear-gradient(180deg,#f7ece9,#e4cbc5);border-color:#c79a91;color:#8d4239}' +
+      '.fs{display:block;font-size:11.5px;font-weight:700;margin-top:4px}.fm{display:block;font-size:10px;color:#b8914e;font-weight:700}.fm.bad{color:#8d4239}.fa{padding-top:7px;color:#b4a282}' +
+      '.eg{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center}' +
+      '.bar{height:12px;border-radius:999px;overflow:hidden;display:flex;background:#e5dccb;margin:8px 0}.bg{background:linear-gradient(90deg,#1e4b40,#597c69)}.bb{background:linear-gradient(90deg,#c79a6b,#8d4239)}' +
+      '.mt{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px;font-size:12px;color:#6c6356}.mt b{color:#2c2620}' +
+      '.rg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rb{background:#f5efe3;border:1px solid #ddd2bf;border-radius:10px;padding:11px 13px}.rb h4{margin:0 0 4px;color:#1e4b40;font-size:14px}.rb.c h4{color:#a63d33}.rb p{margin:0;font-size:13px}' +
+      '.tl{position:relative;padding-left:18px;display:flex;flex-direction:column;gap:10px}.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#dec48a}' +
+      '.ti{position:relative;break-inside:avoid}.td{position:absolute;left:-17px;top:6px;width:10px;height:10px;border-radius:999px;background:#b8914e;border:2px solid #faf6ee}.ti.bad .td{background:#8d4239}' +
+      '.yb{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#e4d4b4;color:#4f3d1d;margin-right:6px}' +
+      '.hc{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}.hb{background:#f5efe3;border:1px solid #ddd2bf;border-radius:12px;padding:12px 8px}.hn{font-family:"Noto Serif TC",serif;font-size:18px;font-weight:900;color:#15352d;margin:2px 0 6px}' +
+      '.ci{margin-top:10px;padding:10px 12px;background:#f9f4e9;border-left:3px solid #b8914e;border-radius:8px;font-size:13.5px}' +
+      '@media(max-width:600px){.rg,.eg,.hc{grid-template-columns:1fr}}' +
+      '@page{size:A4 portrait;margin:12mm}' +
+      '@media print{body{background:#fff;padding:0}.pbtn{display:none}.card{background:#fff;box-shadow:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+    return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+      '<title>' + esc(pageTitle) + '</title><style>' + css + '</style></head><body>' +
+      '<div class="wrap"><div class="hd"><div class="hd-l">' + buildLogoSvg() + '<div><h1>' + esc(pageTitle) + '</h1><p>' + esc(subtitle) + '</p></div></div>' +
+      '<button type="button" class="pbtn" onclick="window.print()">列印／存 PDF</button></div>' +
+      bodyHtml +
+      '<p style="text-align:center;font-size:11.5px;color:#6c6356;margin:4px 0 0">數字易經・生命密碼 離線報告｜僅供文化探索與生活參考</p></div></body></html>';
+  }
+
+  function downloadHtmlFile(filename, htmlStr) {
+    var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('已下載：' + filename);
+  }
+
+  function exportNumStandaloneHtml() {
+    var c = state.lastNumCtx; if (!c) return;
+    var title = (c.mode === 'birth' ? '生日密碼解析報告' : '手機磁場解析報告') + '｜' + c.label;
+    var sub = '查詢日期：' + todayLabel() + '｜數值：' + c.code + (c.hour ? '（' + c.hour + '）' : '');
+    var flow = c.items.map(function (it, i) {
+      var bad = it.type === 'caution';
+      var meta = (it.boost ? '強化·' : '') + (it.hidden ? '隱性·' : '') + it.level + '級';
+      return '<div class="fn"><div class="fp' + (bad ? ' bad' : '') + '">' + it.pair + '</div><span class="fs">' + it.star + '</span><span class="fm' + (bad ? ' bad' : '') + '">' + meta + '</span></div>' + (i < c.items.length - 1 ? '<span class="fa">→</span>' : '');
+    }).join('');
+    var body =
+      '<div class="card" style="text-align:center"><h2>命格：' + c.p + (c.s || '') + '・' + c.pm.motto + '</h2><p style="margin:4px 0 8px;color:#6c6356;font-size:13px">' + c.pm.short + '</p><div class="flow">' + flow + '</div></div>' +
+      '<div class="card"><div class="eg"><div><h3>能量分佈與吉凶比例</h3><div style="font-size:13.5px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPct + '%</span> ・ <span style="color:#8d4239">凶星 ' + c.an.badPct + '%</span></div>' +
+      '<div class="bar"><div class="bg" style="width:' + c.an.goodPct + '%"></div><div class="bb" style="width:' + c.an.badPct + '%"></div></div>' +
+      '<div class="mt">' + c.miniTraits + '</div></div><div style="text-align:center">' + c.radarSvg + '</div></div></div>' +
+      '<div class="card"><h3>先天綜合解析</h3><div class="rg">' +
+      '<div class="rb"><h4>核心性格</h4><p>' + c.pm.core + (c.sm ? ' ' + c.sm.core : '') + '</p></div>' +
+      '<div class="rb"><h4>事業與財運傾向</h4><p>' + c.pm.career + (c.sm ? ' ' + c.sm.career : '') + '</p></div>' +
+      '<div class="rb"><h4>感情與人際特質</h4><p>' + c.pm.relation + (c.sm ? ' ' + c.sm.relation : '') + '</p></div>' +
+      '<div class="rb"><h4>開運小建議</h4><p>' + c.pm.advice + '</p></div></div></div>';
+    if (c.mode === 'birth' && c.mmdd) {
+      var yrs = [];
+      for (var y = c.nowY; y < c.nowY + 5; y++) yrs.push(y);
+      state.customYears.forEach(function (cy) { if (yrs.indexOf(cy) === -1) yrs.push(cy); });
+      var tl = yrs.map(function (y) {
+        var yAn = analyzeSequence(parseDigitsToMagnetic(String(y).padStart(4, '0') + c.mmdd));
+        var ms = yAn.primary.star, dt = YEAR_DETAILS[ms];
+        return '<div class="ti' + (STAR_META[ms].type === 'caution' ? ' bad' : '') + '"><span class="td"></span><div><span class="yb">' + y + '</span><b>' + ganzhi(y) + '・' + ms + '年</b></div><div style="font-size:12.5px;color:#6c6356;margin-top:2px">' + YEAR_SUMMARIES[ms] + '<br>事業：' + dt.career + '｜財運：' + dt.wealth + '｜人際：' + dt.social + '</div></div>';
+      }).join('');
+      body += '<div class="card"><h3>未來流年運勢</h3><div class="tl">' + tl + '</div></div>';
+    }
+    var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '.html';
+    downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body));
+  }
+
+  function exportIchingStandaloneHtml() {
+    var x = state.lastIchingCtx; if (!x) return;
+    var r = x.res;
+    var btU = TRIGRAMS[r.upperNum], btL = TRIGRAMS[r.lowerNum];
+    var ctU = TRIGRAMS[r.chUpperNum], ctL = TRIGRAMS[r.chLowerNum];
+    var saved = loadHistory().find(function (h) { return h.n1 === r.n1 && h.n2 === r.n2 && h.n3 === r.n3 && h.q === x.qText; });
+    var note = saved && saved.note ? saved.note : '';
+    var title = '心易問卦｜' + r.baseHex.name + ' → ' + r.chHex.name;
+    var sub = '問事日期：' + x.dateSlash + '｜類別：' + x.cat + '｜起卦數：' + r.n1 + ' / ' + r.n2 + ' / ' + r.n3;
+    var body =
+      '<div class="card"><div style="font-size:13.5px;margin-bottom:10px"><b>問事問題：</b>' + esc(x.qText || '（未填寫）') + '</div>' +
+      '<div class="hc"><div class="hb"><div style="font-size:11px;color:#6c6356">本卦・第 ' + r.baseHex.num + ' 卦</div><div class="hn">' + r.baseHex.name + '</div>' + buildYaoSvg(r.baseLines, r.moving) + '<div style="font-size:11.5px;color:#6c6356">上' + btU.name + btU.sym + '・下' + btL.name + btL.sym + '</div></div>' +
+      '<div style="font-size:22px;color:#b8914e;font-weight:900">→</div>' +
+      '<div class="hb"><div style="font-size:11px;color:#6c6356">之卦・第 ' + r.chHex.num + ' 卦</div><div class="hn">' + r.chHex.name + '</div>' + buildYaoSvg(r.changedLines, r.moving) + '<div style="font-size:11.5px;color:#6c6356">上' + ctU.name + ctU.sym + '・下' + ctL.name + ctL.sym + '</div></div></div>' +
+      '<div class="ci"><b>本卦卦辭：</b>' + esc(r.baseHex.ci) + '</div></div>' +
+      '<div class="card"><h3>義理派現代白話解析</h3><div class="rg">' +
+      '<div class="rb"><h4>當下處境（本卦・' + r.baseHex.name + '）</h4><p>' + r.baseHex.meaning + '</p></div>' +
+      '<div class="rb c"><h4>關鍵轉折（' + x.movName + '）</h4><p>' + x.turnTxt + '</p></div>' +
+      '<div class="rb"><h4>發展趨勢（之卦・' + r.chHex.name + '）</h4><p>' + r.chHex.meaning + '</p></div>' +
+      '<div class="rb"><h4>處世與行動建議</h4><p>' + x.actionTxt + '</p></div></div></div>' +
+      (note ? '<div class="card"><h3>事後驗證筆記</h3><p style="margin:0;font-size:13.5px">' + esc(note) + '</p></div>' : '');
+    var fname = '心易問卦_' + r.baseHex.name + '_' + x.dateCompact + '.html';
+    downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body));
+  }
 
   // 預設載入範例結果
   renderNumReport('birth', '1990.05.15', '19900515', '0515');
