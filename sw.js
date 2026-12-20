@@ -1,4 +1,4 @@
-const CACHE = 'pppchin6-num-iching-v11';
+const CACHE = 'pppchin6-num-iching-v12';
 const ASSETS = ['./', './index.html', './hexagrams.js', './yaos_a.js', './yaos_b.js', './manifest.webmanifest', './icon.svg?v=4'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

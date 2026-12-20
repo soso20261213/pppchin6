@@ -1045,7 +1045,10 @@ body {
       var a = validPairs[i], b = validPairs[i + 1];
       var key = a.star + '+' + b.star;
       var lbl = a.pair + a.star + ' → ' + b.pair + b.star;
-      if (a.star === b.star && a.star !== '伏位') {
+      if (a.star === '伏位' && b.star === '伏位') {
+        var inh = a.inheritFrom || b.inheritFrom;
+        pushCombo('雙伏位延續', 'dbl', lbl, '連續雙伏位，會拉長前組磁場' + (inh ? '（此處為' + inh + '）' : '') + '的延續與觀望期，宜定期檢視進度、適時破局。');
+      } else if (a.star === b.star && a.star !== '伏位') {
         var boostTxt = (a.boost || b.boost) ? '（含強化）' : '';
         pushCombo('重疊雙星', 'dbl', lbl, (COMBO_INSIGHTS[key] || ('連續兩組【' + a.star + '】疊加' + boostTxt + '，該特質成為這段數字的鮮明主軸。')));
       } else if (COMBO_INSIGHTS[key]) {
@@ -1195,8 +1198,14 @@ body {
         if (it.star === '伏位') return;
         if ((birthCtx.counts[it.star] || 0) === 0 && !seenRes['fill:' + it.star]) {
           seenRes['fill:' + it.star] = true;
-          var labelMap = { '天醫':'補財星', '生氣':'補貴人', '延年':'補事業', '絕命':'試新局', '五鬼':'添創意', '六煞':'增人緣', '禍害':'練表達' };
-          resonances.push({ type: 'fill', text: '補缺窗口：' + (labelMap[it.star] || ('補' + it.star)) + '(' + it.pair + it.star + ')' });
+          var isGoodStar = STAR_META[it.star].cat === 'good';
+          if (isGoodStar) {
+            var goodLbl = { '天醫':'補財星', '生氣':'補貴人', '延年':'補事業' };
+            resonances.push({ type: 'fill', text: '補缺窗口：' + (goodLbl[it.star] || ('補' + it.star)) + '(' + it.pair + it.star + ')' });
+          } else {
+            var warnLbl = { '絕命':'留意波動', '五鬼':'留意思慮與變動', '六煞':'留意情緒與人際', '禍害':'留意口舌表達' };
+            resonances.push({ type: 'dup', text: '新課題：補入' + it.star + '體驗（' + (warnLbl[it.star] || '留意節奏') + '）' });
+          }
         }
         if (birthCtx.pairSet && birthCtx.pairSet[it.pair] && !seenRes['dup:' + it.pair]) {
           seenRes['dup:' + it.pair] = true;
@@ -1207,7 +1216,17 @@ body {
     return { year: year, code: code, gz: ganzhi(year), seqText: seqText, primary: primary, secondary: secondary, yearPairs: yearPairs, bridge: bridge[0] || null, resonances: resonances };
   }
 
-  function buildYearExtraNote(yInfo) {
+  function buildYearSumText(yInfo) {
+    var ms = yInfo.primary ? yInfo.primary.star : '伏位';
+    var t = YEAR_TIPS[ms];
+    if (yInfo.primary && yInfo.primary.zeroCnt >= 2) {
+      if (ms === '天醫') return '機會浮現但入帳易延遲：財緣與專業回報雖轉強，仍受「雙0・極隱」影響，簽收與回收宜留緩衝。';
+      return '機會浮現但顯化易延遲：' + t.sum.replace(/。$/, '') + '，因含「雙0・極隱」宜穩步確認細節。';
+    }
+    return t.sum;
+  }
+
+  function buildYearExtraNote(yInfo, skip22Fu) {
     var parts = [];
     if (yInfo.secondary) {
       var ss = yInfo.secondary.star;
@@ -1216,21 +1235,25 @@ body {
       var hint = slv <= 2 ? YEAR_TIPS[ss].sum.replace(/。$/, '') : ('稍帶「' + STAR_META[ss].trait + '」色彩，留意適度平衡即可');
       parts.push('副星協同（' + slv + '級・' + tone + '）：' + yInfo.secondary.pair + ' ' + ss + '—' + hint);
     }
-    // 差異化「隱性 0」提醒（依星名與單0／雙0）
-    var hiddenList = (yInfo.yearPairs || []).filter(function (it) { return it.hidden; });
+    // 差異化「隱性 0」提醒（依星名與單0／雙0；若上方總註已說明共通 22 伏位則略過重複）
+    var hiddenList = (yInfo.yearPairs || []).filter(function (it) {
+      if (!it.hidden) return false;
+      if (skip22Fu && it.pair === '22' && it.star === '伏位') return false;
+      return true;
+    });
     if (hiddenList.length) {
       var hNotes = hiddenList.map(function (it) {
         var dblTag = it.zeroCnt >= 2 ? '【雙0・極隱】' : '【隱·0】';
         return dblTag + it.pair + it.star + '：' + (HIDDEN_0_NOTES[it.star] || '相關議題易藏在檯面下或延後顯現');
       });
       parts.push(hNotes.join(' '));
-    } else {
+    } else if (!skip22Fu) {
       parts.push('顯隱觀察：年份動態配對無隱性 0 遮蔽，走向較直接明朗。');
     }
     return parts.join('｜');
   }
 
-  function renderYearCard(yInfo) {
+  function renderYearCard(yInfo, skip22Fu) {
     var ms = yInfo.primary ? yInfo.primary.star : '伏位';
     var ss = yInfo.secondary ? yInfo.secondary.star : null;
     var isBad = STAR_META[ms].cat === 'bad';
@@ -1239,12 +1262,12 @@ body {
     var resBadges = (yInfo.resonances || []).map(function (r) {
       return '<span class="res-badge ' + r.type + '">' + esc(r.text) + '</span>';
     }).join('');
-    var extra = buildYearExtraNote(yInfo);
+    var extra = buildYearExtraNote(yInfo, skip22Fu);
     return '<div class="tl-item' + (isBad ? ' bad' : '') + '">' +
       '<span class="tl-dot"></span>' +
       '<div class="tl-row-top"><span class="yr-badge">' + yInfo.year + '</span><span class="tl-name">' + yInfo.gz + '・焦點：' + esc(focusLbl) + '</span>' + resBadges + '</div>' +
       '<div class="tl-seq">' + yInfo.code + ' → ' + esc(yInfo.seqText) + '</div>' +
-      '<p class="tl-desc">' + t.sum + '<br><b>事業</b>：' + t.career + '｜<b>財運</b>：' + t.wealth + '｜<b>人際</b>：' + t.social + '<br><span style="color:#6c6356">' + esc(extra) + '</span></p>' +
+      '<p class="tl-desc">' + esc(buildYearSumText(yInfo)) + '<br><b>事業</b>：' + t.career + '｜<b>財運</b>：' + t.wealth + '｜<b>人際</b>：' + t.social + '<br><span style="color:#6c6356">' + esc(extra) + '</span></p>' +
     '</div>';
   }
 
@@ -1405,21 +1428,24 @@ body {
     var b2 = '綜合全部現存磁場交集篩選，最適配的發展方向為：【' + an.topRoles.join('、') + '】。' +
       (isPhone ? '此號在對外接案、報價或資源連結上，以' : '職場定位上宜善用') + pm.career + (an.counts['天醫'] > 0 && an.counts['延年'] > 0 ? ' 具備「專業＋變現」雙軸潛力。' : an.counts['禍害'] > 0 && an.counts['天醫'] > 0 ? ' 具備「開口生財」的表達變現力。' : '');
 
-    // 感情與人際特質（精煉不重複拼句）
+    // 感情與人際特質（通順自然語句，避免生硬頓號拼接）
     var relNotes = [];
     if (an.counts['生氣'] > 0) relNotes.push('人緣與貴人互動自然');
-    if (an.counts['六煞'] > 0) relNotes.push('重視細節感受但宜設情緒界線');
-    if (an.counts['禍害'] > 0) relNotes.push('表達直率坦誠，重要處多留一分柔和');
-    if (an.counts['五鬼'] > 0) relNotes.push('看重頻率共鳴，穩定表達可減少猜測');
-    if (an.counts['延年'] > 0) relNotes.push('值得信賴但別把高標準變成無形壓力');
-    if (an.counts['天醫'] > 0) relNotes.push('重視誠信與長久互相扶持');
-    if (an.counts['絕命'] > 0) relNotes.push('真性情直接，多留緩衝空間避免拉扯');
-    var b3 = (isPhone ? '使用此號的對外關係風格：' : '關係互動脈絡：') + (relNotes.slice(0, 4).join('、') || pm.relation) + '。';
+    if (an.counts['天醫'] > 0) relNotes.push('看重誠信與長久互相扶持');
+    if (an.counts['延年'] > 0) relNotes.push('做事可靠，但偶爾留意別把高標準變成無形壓力');
+    if (an.counts['五鬼'] > 0) relNotes.push('重視心靈共鳴，穩定表達更能減少猜測');
+    if (an.counts['禍害'] > 0) relNotes.push('說話直率坦誠，在關鍵時刻多留一分柔和會更好溝通');
+    if (an.counts['六煞'] > 0) relNotes.push('感受細膩，記得適度設立情緒界線');
+    if (an.counts['絕命'] > 0) relNotes.push('真性情直接，放慢語氣能避免情緒拉扯');
+    var relList = relNotes.slice(0, 4);
+    var relJoined = relList.length <= 1 ? (relList[0] || pm.relation.replace(/。$/, ''))
+      : (relList.slice(0, -1).join('；') + '，同時' + relList[relList.length - 1]);
+    var b3 = (isPhone ? '使用此號的對外互動風格，' : '在感情與人際上，') + relJoined + '。';
 
-    // 建議：嚴格區隔手機（無健康保養）vs 生日
+    // 建議：嚴格區隔手機（無健康保養）vs 生日，並納入所有現存挑戰星（不遺漏五鬼）
     var b4 = isPhone
-      ? (pm.phoneAdvice + (an.activeBad.length ? ' 針對【' + an.activeBad[0].star + '】：' + STAR_META[an.activeBad[0].star].phoneAdvice : ''))
-      : (pm.advice + (an.activeBad.length ? ' 針對【' + an.activeBad[0].star + '】：' + STAR_META[an.activeBad[0].star].advice : ''));
+      ? (pm.phoneAdvice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】：' + STAR_META[r.star].phoneAdvice; }).join(' ') : ''))
+      : (pm.advice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】：' + STAR_META[r.star].advice; }).join(' ') : ''));
 
     // 尾數收尾觀察（保留「含 5 強化」標記）
     var tailNote = '';
@@ -1511,26 +1537,26 @@ body {
 
     var yInfos = [];
     var birthCtx = null;
-    var lichunNote = '';
+    var tlMetaNote = '';
+    var hasCommon22Fu = false;
     if (!isPhone && mmdd) {
       state.mmdd = mmdd;
       var pairSet = {};
       an.validPairs.forEach(function (it) { pairSet[it.pair] = true; });
       birthCtx = { counts: an.counts, pairSet: pairSet };
       var bm = parseInt(mmdd.slice(0, 2), 10), bd = parseInt(mmdd.slice(2, 4), 10);
-      if (bm === 1 || (bm === 2 && bd < 4)) {
-        lichunNote = '<div class="lichun-note">※ 您輸入的生日位於立春前：傳統干支年界以立春（約 2/4）為準，非國曆 1/1。</div>';
-      }
-      var tl = '';
+      var isPreLichun = (bm === 1 || (bm === 2 && bd < 4));
       for (var y = nowY; y < nowY + 5; y++) {
-        var yi = analyzeYearFortune(y, mmdd, birthCtx);
-        yInfos.push(yi);
-        tl += renderYearCard(yi);
+        yInfos.push(analyzeYearFortune(y, mmdd, birthCtx));
       }
+      var fu22Cnt = yInfos.filter(function (yi) { return (yi.yearPairs || []).some(function (it) { return it.hidden && it.pair === '22' && it.star === '伏位'; }); }).length;
+      hasCommon22Fu = fu22Cnt >= 2;
+      tlMetaNote = '※ 干支以西元年份簡略對照，傳統年界以立春（約 2/4）為準非國曆 1/1' + (isPreLichun ? '（您的生日位於立春前，宜留意前一年干支）。' : '。') +
+        (hasCommon22Fu ? ' 共通「22(隱·伏位)」代表表面平靜、內在觀望蓄力，以下各年僅列獨有的隱性變化。' : '');
+      var tl = yInfos.map(function (yi) { return renderYearCard(yi, hasCommon22Fu); }).join('');
       rightHtml += '<section class="card reveal">' +
         '<div class="tl-head"><h3>未來流年運勢（' + nowY + '–' + (nowY + 4) + '）</h3>' +
-        '<p class="tl-note">※ 干支以西元年份簡略對照；傳統節氣以立春（約 2/4）換年。焦點優先取與年份銜接的動態磁場。</p></div>' +
-        lichunNote +
+        '<p class="tl-note">' + esc(tlMetaNote) + '</p></div>' +
         '<div class="tl-list">' + tl + '</div>' +
         '<div class="yr-query"><input id="customYr" type="number" min="1900" max="2100" value="' + (nowY + 5) + '" placeholder="輸入任意西元年"><button type="button" id="btnYr">查詢年份</button></div>' +
         '<div id="customYrOut" style="margin-top:10px"></div>' +
@@ -1571,7 +1597,7 @@ body {
       headPrefix: headPrefix, p: p, s: s, pm: pm, strongSummary: strongSummary,
       titles: titles, b1: b1, b2: b2, b3: b3, b4: b4,
       combosHtml: combosHtml, tailNote: tailNote, stagesHtml: stagesHtml,
-      compData: compData, birthCtx: birthCtx, lichunNote: lichunNote,
+      compData: compData, birthCtx: birthCtx, tlMetaNote: tlMetaNote, hasCommon22Fu: hasCommon22Fu,
       an: an, flowHtml: flowHtml, miniTraits: miniTraits, radarSvg: radarSvg,
       mmdd: mmdd, nowY: nowY
     };
@@ -2120,9 +2146,9 @@ body {
         var rbs = (yi.resonances || []).map(function (r) { return '<span class="rb2 ' + r.type + '">' + esc(r.text) + '</span>'; }).join('');
         return '<div class="ti' + (STAR_META[ms].cat === 'bad' ? ' b' : '') + '"><span class="td"></span><div><span class="yb">' + yi.year + '</span><b>' + yi.gz + '・焦點：' + esc(flbl) + '</b>' + rbs + '</div>' +
           '<div style="font-size:11.5px;color:#6c6356;margin:2px 0">' + yi.code + ' → ' + esc(yi.seqText) + '</div>' +
-          '<div style="font-size:12.5px">' + t.sum + ' 事業：' + t.career + '｜財運：' + t.wealth + '｜人際：' + t.social + '<br><span style="color:#6c6356">' + esc(buildYearExtraNote(yi)) + '</span></div></div>';
+          '<div style="font-size:12.5px">' + esc(buildYearSumText(yi)) + ' 事業：' + t.career + '｜財運：' + t.wealth + '｜人際：' + t.social + '<br><span style="color:#6c6356">' + esc(buildYearExtraNote(yi, c.hasCommon22Fu)) + '</span></div></div>';
       }).join('');
-      body += '<div class="card"><h3>未來流年運勢</h3><p style="margin:0 0 8px;font-size:11.5px;color:#6c6356">※ 干支以西元年份簡略對照；傳統節氣以立春（約 2/4）換年。</p>' + (c.lichunNote ? '<div class="wn" style="margin-bottom:8px;color:#7a4a12;background:#f8eed9">' + esc(c.lichunNote.replace(/<[^>]+>/g,'')) + '</div>' : '') + '<div class="tl">' + tl + '</div></div>';
+      body += '<div class="card"><h3>未來流年運勢</h3><p style="margin:0 0 8px;font-size:11.5px;color:#6c6356">' + esc(c.tlMetaNote || '※ 干支以西元年份簡略對照，傳統年界以立春（約 2/4）為準。') + '</p><div class="tl">' + tl + '</div></div>';
     }
     var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + stampYmdHm() + '.html';
     var footTxt = c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜僅供文化探索與生活參考' : '數字易經・生命密碼 離線報告｜僅供文化探索與生活參考';
