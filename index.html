@@ -1165,9 +1165,10 @@ body {
         '</div>' +
       '</section>';
 
+    var readingTitle = mode === 'phone' ? '手機磁場解析' : '先天綜合解析';
     var rightHtml =
       '<section class="card reveal">' +
-        '<h3 class="energy-title">先天綜合解析</h3>' +
+        '<h3 class="energy-title">' + readingTitle + '</h3>' +
         '<div class="reading-list grid2">' +
           '<div class="r-block"><h4>核心性格</h4><p>' + pm.core + (sm ? ' 另帶有' + s + '特質：' + sm.core : '') + '</p></div>' +
           '<div class="r-block"><h4>事業與財運傾向</h4><p>' + pm.career + (sm ? ' ' + sm.career : '') + '</p></div>' +
@@ -1562,7 +1563,20 @@ body {
       '<p style="text-align:center;font-size:11.5px;color:#6c6356;margin:4px 0 0">數字易經・生命密碼 離線報告｜僅供文化探索與生活參考</p></div></body></html>';
   }
 
+  function stampYmdHm() {
+    var d = new Date();
+    return d.getFullYear() +
+      String(d.getMonth() + 1).padStart(2, '0') +
+      String(d.getDate()).padStart(2, '0') + '_' +
+      String(d.getHours()).padStart(2, '0') +
+      String(d.getMinutes()).padStart(2, '0');
+  }
+
+  var _downloading = false;
   function downloadHtmlFile(filename, htmlStr) {
+    if (_downloading) return;
+    _downloading = true;
+    setTimeout(function () { _downloading = false; }, 900);
     var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1575,6 +1589,7 @@ body {
   function exportNumStandaloneHtml() {
     var c = state.lastNumCtx; if (!c) return;
     var title = (c.mode === 'birth' ? '生日密碼解析報告' : '手機磁場解析報告') + '｜' + c.label;
+    var readingTitle = c.mode === 'phone' ? '手機磁場解析' : '先天綜合解析';
     var sub = '查詢日期：' + todayLabel() + '｜數值：' + c.code + (c.hour ? '（' + c.hour + '）' : '');
     var flow = c.items.map(function (it, i) {
       var bad = it.type === 'caution';
@@ -1586,7 +1601,7 @@ body {
       '<div class="card"><div class="eg"><div><h3>能量分佈與吉凶比例</h3><div style="font-size:13.5px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPct + '%</span> ・ <span style="color:#8d4239">凶星 ' + c.an.badPct + '%</span></div>' +
       '<div class="bar"><div class="bg" style="width:' + c.an.goodPct + '%"></div><div class="bb" style="width:' + c.an.badPct + '%"></div></div>' +
       '<div class="mt">' + c.miniTraits + '</div></div><div style="text-align:center">' + c.radarSvg + '</div></div></div>' +
-      '<div class="card"><h3>先天綜合解析</h3><div class="rg">' +
+      '<div class="card"><h3>' + readingTitle + '</h3><div class="rg">' +
       '<div class="rb"><h4>核心性格</h4><p>' + c.pm.core + (c.sm ? ' ' + c.sm.core : '') + '</p></div>' +
       '<div class="rb"><h4>事業與財運傾向</h4><p>' + c.pm.career + (c.sm ? ' ' + c.sm.career : '') + '</p></div>' +
       '<div class="rb"><h4>感情與人際特質</h4><p>' + c.pm.relation + (c.sm ? ' ' + c.sm.relation : '') + '</p></div>' +
@@ -1602,7 +1617,7 @@ body {
       }).join('');
       body += '<div class="card"><h3>未來流年運勢</h3><div class="tl">' + tl + '</div></div>';
     }
-    var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '.html';
+    var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + stampYmdHm() + '.html';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body));
   }
 
