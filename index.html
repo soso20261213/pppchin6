@@ -524,21 +524,7 @@ body {
             <div class="ymd-box"><input id="inDay" type="number" inputmode="numeric" value="15" min="1" max="31" aria-label="日"><span>日</span></div>
           </div>
           <div class="code-line">轉換數值：<b id="birthPreview">19900515</b></div>
-          <select class="select-box" id="inHour" aria-label="出生時辰">
-            <option value="">出生時辰：不限／僅算年月日</option>
-            <option value="子時">子時（23:00–00:59）</option>
-            <option value="丑時">丑時（01:00–02:59）</option>
-            <option value="寅時">寅時（03:00–04:59）</option>
-            <option value="卯時">卯時（05:00–06:59）</option>
-            <option value="辰時">辰時（07:00–08:59）</option>
-            <option value="巳時">巳時（09:00–10:59）</option>
-            <option value="午時">午時（11:00–12:59）</option>
-            <option value="未時">未時（13:00–14:59）</option>
-            <option value="申時">申時（15:00–16:59）</option>
-            <option value="酉時">酉時（17:00–18:59）</option>
-            <option value="戌時">戌時（19:00–20:59）</option>
-            <option value="亥時">亥時（21:00–22:59）</option>
-          </select>
+          <p style="margin:-4px 0 12px;font-size:11.6px;color:var(--muted);text-align:center;line-height:1.45">※ 數字易經（八星磁場）依西元出生年月日 8 碼推算，無須輸入時辰。</p>
           <button type="button" class="btn-gold" id="btnBirth">✦ 開始解析先天與流年運勢</button>
         </div>
 
@@ -1321,7 +1307,6 @@ body {
   var inYear = document.getElementById('inYear');
   var inMonth = document.getElementById('inMonth');
   var inDay = document.getElementById('inDay');
-  var inHour = document.getElementById('inHour');
   var inPhone = document.getElementById('inPhone');
   var errMsg = document.getElementById('errMsg');
   var loaderBox = document.getElementById('loaderBox');
@@ -1497,7 +1482,7 @@ body {
 
     var ruleText = isPhone
       ? (state.phoneRule === 'skip09' ? '起算規則：排除開頭 09，僅分析後 8 碼（' + parsed.analyzedDigits + '）' : '起算規則：僅排除開頭 0（分析 ' + parsed.analyzedDigits + '）')
-      : ('出生數值：' + parsed.rawDigits + (inHour.value ? '｜時辰：' + inHour.value : ''));
+      : ('出生數值：' + parsed.rawDigits);
 
     var radarSvg = buildRadarSvg(an.counts, an.weights, an.maxW);
     var flowHtml = buildFlowHtml(parsed.items);
