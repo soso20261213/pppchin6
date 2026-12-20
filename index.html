@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f493e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="數字易經">
+<meta name="description" content="數字易經・生命密碼：探尋數字磁場，預知流年運勢。">
+<title>數字易經・生命密碼</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #efe8da;
+  --paper-light: #f6f1e7;
+  --card: #faf6ee;
+  --card-solid: #fffdf8;
+  --ink: #1e4b40;
+  --ink-deep: #15352d;
+  --ink-soft: #e3ece8;
+  --sand: #d8cdb8;
+  --sand-deep: #c5b69c;
+  --gold: #b8914e;
+  --gold-light: #dec48a;
+  --gold-grad: linear-gradient(180deg, #e5cd98 0%, #c8a258 100%);
+  --charcoal: #2c2620;
+  --muted: #6c6356;
+  --line: #ddd2bf;
+  --good-pill: #456859;
+  --good-sheng: #7c8d64;
+  --good-yan: #5b7867;
+  --good-fu: #a8874e;
+  --bad-jue: #8d4239;
+  --bad-wu: #7c4d3e;
+  --bad-liu: #5b6260;
+  --bad-huo: #6e5a49;
+  --shadow: 0 8px 26px rgba(64, 49, 28, 0.08);
+  --shadow-sm: 0 3px 12px rgba(64, 49, 28, 0.06);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--charcoal);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255, 252, 244, 0.9), transparent 46%),
+    radial-gradient(circle at 85% 90%, rgba(210, 194, 166, 0.35), transparent 50%),
+    linear-gradient(180deg, #f3ede1 0%, #eae2d2 100%);
+  padding: max(18px, env(safe-area-inset-top)) 14px max(34px, env(safe-area-inset-bottom));
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.hero {
+  text-align: center;
+  padding: 12px 6px 4px;
+}
+.hero h1 {
+  margin: 0;
+  font-family: "Noto Serif TC", "PMingLiU", serif;
+  font-size: clamp(24px, 6vw, 31px);
+  font-weight: 900;
+  color: var(--charcoal);
+  letter-spacing: 0.08em;
+}
+.hero p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* Top Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--sand-deep);
+  background: var(--sand);
+  box-shadow: var(--shadow-sm);
+}
+.tab-btn {
+  border: 0;
+  background: transparent;
+  color: #4f463a;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 11px 8px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.22s ease;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: #f8f4ea;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+}
+
+/* Framed Gold Input Card */
+.gold-card {
+  background: var(--card);
+  border: 1.5px solid #cbb17d;
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,0.7);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 16px;
+  box-shadow: var(--shadow);
+}
+
+.field-title {
+  font-family: "Noto Serif TC", serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--charcoal);
+  margin: 0 0 12px;
+  letter-spacing: 0.04em;
+}
+
+/* Y M D boxes */
+.ymd-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.9fr;
+  gap: 8px;
+}
+.ymd-box {
+  display: flex;
+  align-items: center;
+  background: #f4efe5;
+  border: 1px solid #d5cab5;
+  border-radius: 10px;
+  padding: 0 9px;
+  height: 44px;
+}
+.ymd-box input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  text-align: center;
+  outline: none;
+  padding: 0;
+  -moz-appearance: textfield;
+}
+.ymd-box input::-webkit-outer-spin-button,
+.ymd-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ymd-box span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.phone-box {
+  display: flex;
+  align-items: center;
+  background: #f4efe5;
+  border: 1px solid #d5cab5;
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 46px;
+}
+.phone-box input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--charcoal);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-family: inherit;
+  outline: none;
+}
+
+.code-line {
+  margin: 8px 2px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.code-line b {
+  color: var(--charcoal);
+  letter-spacing: 0.08em;
+}
+
+.select-box {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #d5cab5;
+  background: #f4efe5;
+  color: var(--charcoal);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+  margin-bottom: 14px;
+  outline: none;
+}
+
+.btn-gold {
+  width: 100%;
+  border: 1px solid #a88442;
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: var(--gold-grad);
+  color: #2f2412;
+  font-family: "Noto Serif TC", serif;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(176, 141, 87, 0.34), inset 0 1px 0 rgba(255,255,255,0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.14s ease, filter 0.2s ease;
+}
+.btn-gold:hover { filter: brightness(1.04); }
+.btn-gold:active { transform: translateY(1px); }
+
+.err-msg {
+  color: var(--bad-jue);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+/* Quick Reference 8 Stars Card */
+.ref-title {
+  text-align: center;
+  font-family: "Noto Serif TC", serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--charcoal);
+  margin: 0 0 12px;
+  letter-spacing: 0.06em;
+}
+.ref-row {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: start;
+  gap: 8px;
+}
+.ref-row + .ref-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ref-lbl {
+  font-size: 13px;
+  font-weight: 700;
+  padding-top: 5px;
+  white-space: nowrap;
+}
+.ref-lbl.good { color: var(--ink); }
+.ref-lbl.bad { color: var(--bad-jue); }
+.ref-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.ref-item {
+  text-align: center;
+}
+.ref-pill {
+  display: block;
+  border-radius: 999px;
+  padding: 5px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fffdf8;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+.ref-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Loading */
+.loader-box {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 12px;
+  gap: 12px;
+  color: var(--ink);
+  font-family: "Noto Serif TC", serif;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+}
+.loader-box.show { display: flex; }
+.zen-ring {
+  width: 38px; height: 38px; border-radius: 999px;
+  border: 2.5px solid var(--line);
+  border-top-color: var(--gold);
+  border-right-color: var(--ink);
+  animation: spin 0.85s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Report Header */
+.report-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 4px;
+}
+.report-bar-title {
+  font-family: "Noto Serif TC", serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--charcoal);
+  letter-spacing: 0.04em;
+}
+.icon-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--gold);
+  width: 36px; height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Results */
+.results {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+.results.show { display: flex; }
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 0.42s ease forwards;
+}
+.reveal:nth-child(2) { animation-delay: 0.06s; }
+.reveal:nth-child(3) { animation-delay: 0.12s; }
+.reveal:nth-child(4) { animation-delay: 0.18s; }
+.reveal:nth-child(5) { animation-delay: 0.24s; }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+/* Summary + Connected Pill Flow */
+.summary-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.summary-head h2 {
+  margin: 0;
+  font-family: "Noto Serif TC", serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--charcoal);
+  letter-spacing: 0.04em;
+}
+.summary-head p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.flow-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 6px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.flow-node {
+  flex: 0 0 auto;
+  text-align: center;
+  min-width: 58px;
+}
+.flow-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #faf3e4 0%, #e7d7b7 100%);
+  border: 1px solid #c9b080;
+  font-family: "Noto Serif TC", serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--charcoal);
+  box-shadow: 0 2px 6px rgba(64, 49, 28, 0.1);
+}
+.flow-pill.bad {
+  background: linear-gradient(180deg, #f7ece9 0%, #e4cbc5 100%);
+  border-color: #c79a91;
+  color: var(--bad-jue);
+}
+.flow-dot {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.5px solid #fffdf8;
+  background: var(--ink);
+}
+.flow-dot.boost { background: #4f7d5b; }
+.flow-dot.hidden { background: #8e908f; }
+.flow-dot.bad { background: var(--bad-jue); }
+.flow-star {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--charcoal);
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.flow-meta {
+  display: block;
+  font-size: 10px;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.flow-meta.bad { color: var(--bad-jue); }
+.flow-arrow {
+  color: #b4a282;
+  font-size: 13px;
+  padding-top: 9px;
+  flex-shrink: 0;
+}
+
+/* Energy Ratio + Radar */
+.energy-grid {
+  display: grid;
+  grid-template-columns: 1fr 138px;
+  gap: 12px;
+  align-items: center;
+}
+@media (max-width: 380px) {
+  .energy-grid { grid-template-columns: 1fr; }
+}
+.energy-title {
+  font-family: "Noto Serif TC", serif;
+  font-size: 15.5px;
+  font-weight: 900;
+  margin: 0 0 8px;
+  color: var(--charcoal);
+}
+.energy-stats {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.energy-stats .g { color: var(--ink); }
+.energy-stats .b { color: var(--bad-jue); }
+.ratio-track {
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: #e5dccb;
+  border: 1px solid #d5cab5;
+}
+.ratio-g { background: linear-gradient(90deg, #1e4b40, #597c69); height: 100%; }
+.ratio-b { background: linear-gradient(90deg, #c79a6b, #8d4239); height: 100%; }
+.energy-mini-traits {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.energy-mini-traits b { color: var(--charcoal); }
+.radar-wrap { display: flex; justify-content: center; }
+.radar-wrap svg { width: 138px; height: 138px; }
+
+/* Timeline */
+.tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tl-head h3 {
+  margin: 0;
+  font-family: "Noto Serif TC", serif;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--charcoal);
+}
+.tl-list {
+  position: relative;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tl-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--gold), #e0d3bb);
+}
+.tl-item {
+  position: relative;
+}
+.tl-dot {
+  position: absolute;
+  left: -17px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--gold);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--gold-light);
+}
+.tl-item.bad .tl-dot { background: var(--bad-jue); box-shadow: 0 0 0 1px #d6b2ab; }
+.tl-row-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.yr-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e4d4b4;
+  color: #4f3d1d;
+}
+.tl-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+.tl-desc {
+  margin: 3px 0 0;
+  font-size: 12.8px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.yr-query {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.yr-query input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid #d5cab5;
+  background: #f4efe5;
+  color: var(--charcoal);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 10px;
+  font-family: inherit;
+  outline: none;
+}
+.yr-query button {
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 14px;
+  background: var(--ink);
+  color: #fffdf8;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Reading details */
+.reading-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.r-block {
+  background: #f5efe3;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 13px;
+}
+.r-block h4 {
+  margin: 0 0 4px;
+  font-family: "Noto Serif TC", serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.r-block p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--charcoal);
+  line-height: 1.65;
+}
+
+/* Bottom dual action bar */
+.action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-ink {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 10px;
+  background: var(--ink);
+  color: #f8f4ea;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.btn-outline {
+  border: 1.5px solid #cbb17d;
+  border-radius: 10px;
+  padding: 12px 10px;
+  background: var(--card);
+  color: var(--charcoal);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.footer {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 4px 8px 0;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(18px);
+  background: var(--ink-deep);
+  color: #fffdf8;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.24s ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <h1>數字易經・生命密碼</h1>
+    <p>探尋數字磁場 ・ 預知流年運勢</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="功能切換">
+    <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="birth">算生日密碼</button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="phone">算手機磁場</button>
+  </div>
+
+  <!-- Input Card -->
+  <section class="gold-card" aria-label="輸入區">
+    <div id="pane-birth">
+      <h2 class="field-title">輸入西元出生年月日</h2>
+      <div class="ymd-row">
+        <div class="ymd-box"><input id="inYear" type="number" inputmode="numeric" value="1990" min="1900" max="2100" aria-label="西元年"><span>年</span></div>
+        <div class="ymd-box"><input id="inMonth" type="number" inputmode="numeric" value="05" min="1" max="12" aria-label="月"><span>月</span></div>
+        <div class="ymd-box"><input id="inDay" type="number" inputmode="numeric" value="15" min="1" max="31" aria-label="日"><span>日</span></div>
+      </div>
+      <div class="code-line">轉換數值：<b id="birthPreview">19900515</b></div>
+      <select class="select-box" id="inHour" aria-label="出生時辰">
+        <option value="">出生時辰：不限／僅算年月日</option>
+        <option value="子時">子時（23:00–00:59）</option>
+        <option value="丑時">丑時（01:00–02:59）</option>
+        <option value="寅時">寅時（03:00–04:59）</option>
+        <option value="卯時">卯時（05:00–06:59）</option>
+        <option value="辰時">辰時（07:00–08:59）</option>
+        <option value="巳時">巳時（09:00–10:59）</option>
+        <option value="午時">午時（11:00–12:59）</option>
+        <option value="未時">未時（13:00–14:59）</option>
+        <option value="申時">申時（15:00–16:59）</option>
+        <option value="酉時">酉時（17:00–18:59）</option>
+        <option value="戌時">戌時（19:00–20:59）</option>
+        <option value="亥時">亥時（21:00–22:59）</option>
+      </select>
+      <button type="button" class="btn-gold" id="btnBirth">✦ 開始解析先天與流年運勢</button>
+    </div>
+
+    <div id="pane-phone" style="display:none">
+      <h2 class="field-title">輸入手機號碼</h2>
+      <div class="phone-box">
+        <input id="inPhone" type="tel" inputmode="numeric" value="0912345678" placeholder="例：0912345678" maxlength="16" aria-label="手機號碼">
+      </div>
+      <div class="code-line">轉換數值：<b id="phonePreview">0912345678</b></div>
+      <button type="button" class="btn-gold" id="btnPhone">✦ 開始解析手機磁場</button>
+    </div>
+
+    <p class="err-msg" id="errMsg" role="alert"></p>
+  </section>
+
+  <!-- Quick 8 Star Reference -->
+  <section class="card" aria-label="八星磁場對照速覽">
+    <h2 class="ref-title">八星磁場對照速覽</h2>
+    <div class="ref-row">
+      <div class="ref-lbl good">吉星</div>
+      <div class="ref-pills">
+        <div class="ref-item"><span class="ref-pill" style="background:var(--good-pill)">天醫</span><span class="ref-sub">財富</span></div>
+        <div class="ref-item"><span class="ref-pill" style="background:var(--good-sheng)">生氣</span><span class="ref-sub">貴人</span></div>
+        <div class="ref-item"><span class="ref-pill" style="background:var(--good-yan)">延年</span><span class="ref-sub">事業</span></div>
+        <div class="ref-item"><span class="ref-pill" style="background:var(--good-fu)">伏位</span><span class="ref-sub">蓄勢</span></div>
+      </div>
+    </div>
+    <div class="ref-row">
+      <div class="ref-lbl bad">凶星</div>
+      <div class="ref-pills">
+        <div class="ref-item"><span class="ref-pill" style="background:var(--bad-jue)">絕命</span><span class="ref-sub">投資</span></div>
+        <div class="ref-item"><span class="ref-pill" style="background:var(--bad-wu)">五鬼</span><span class="ref-sub">變動</span></div>
+        <div class="ref-item"><span class="ref-pill" style="background:var(--bad-liu)">六煞</span><span class="ref-sub">情感</span></div>
+        <div class="ref-item"><span class="ref-pill" style="background:var(--bad-huo)">禍害</span><span class="ref-sub">口才</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <div class="loader-box" id="loaderBox" aria-live="polite">
+    <div class="zen-ring"></div>
+    <span>正在演繹數字磁場…</span>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results"></div>
+
+  <footer class="footer">
+    依傳統數字易經八星磁場規則編撰，內容以溫和正向的現代覺察視角呈現，僅供文化探索與生活參考。
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  function ganzhi(year) {
+    var i = ((year - 4) % 60 + 60) % 60;
+    return STEMS[i % 10] + BRANCHES[i % 12] + '年';
+  }
+
+  var STAR_META = {
+    '天醫': {
+      type: 'good', trait: '財富', motto: '富貴穩健',
+      short: '天生聰慧財緣豐厚，貴人扶持事業有成',
+      pairs: ['13/31','68/86','49/94','27/72'],
+      core: '思緒清晰、理解力強，處事懂得衡量得失，也樂於照顧身邊的人。',
+      career: '具備穩健的專業累積與財富敏銳度，適合金融、醫療、顧問、教學與長期經營的領域。',
+      relation: '感情真誠務實，重視信任與安全感，容易吸引願意互相扶持的夥伴。',
+      advice: '維持理性規劃的同時，記得把資源與溫柔也留一份給自己。'
+    },
+    '生氣': {
+      type: 'good', trait: '貴人', motto: '豁達得助',
+      short: '人緣廣闊處事豁達，關鍵時刻總有貴人',
+      pairs: ['14/41','67/76','39/93','28/82'],
+      core: '性格開朗樂觀、適應力佳，容易帶動身邊輕鬆自在的氛圍。',
+      career: '團隊合作與人脈資源亮眼，適合公關、企劃、教育、服務與跨領域協調。',
+      relation: '朋友緣佳、互動自然，重視輕鬆愉快的相處品質。',
+      advice: '善用好人緣之餘，適時建立界線與聚焦方向，成果會更加明確。'
+    },
+    '延年': {
+      type: 'good', trait: '事業', motto: '篤實掌局',
+      short: '責任踏實專業深厚，穩步建立影響力',
+      pairs: ['19/91','78/87','34/43','26/62'],
+      core: '自律負責任、做事有條理也有主見，習慣把事情做到最好。',
+      career: '具領導力與專業定力，適合管理職、技術專精與專案統籌。',
+      relation: '關係裡可靠值得信賴，偶爾留意別把高標準變成彼此的壓力。',
+      advice: '適度授權並放鬆步調，讓努力與身心平衡並行。'
+    },
+    '伏位': {
+      type: 'good', trait: '蓄勢', motto: '沉潛蓄勢',
+      short: '穩健內斂善於觀察，靜待時機厚積薄發',
+      pairs: ['11/22','88/99','66/77','33/44','00/55'],
+      core: '沉穩有耐心，重視安全感與穩定節奏，不輕易做草率決定。',
+      career: '適合需要長期深耕、研究分析與風險控管的工作。',
+      relation: '慢熱但長情，傾向以時間慢慢累積深厚信任。',
+      advice: '時機成熟時給自己多一點跨出第一步的勇氣。'
+    },
+    '絕命': {
+      type: 'caution', trait: '投資', motto: '果敢衝鋒',
+      short: '行動俐落敢衝敢拚，搭配紀律更能成就',
+      pairs: ['12/21','69/96','48/84','37/73'],
+      core: '決斷力與爆發力強，目標明確時投入度極高。',
+      career: '擅長開創與高強度執行，適合業務開發、創業衝刺；投資宜設好停利停損。',
+      relation: '真性情不拐彎抹角，多留一點緩衝空間能讓溝通更柔軟。',
+      advice: '重大決定前給自己 24 小時冷靜期，善用預算紀律平衡衝勁。'
+    },
+    '五鬼': {
+      type: 'caution', trait: '變動', motto: '靈動創思',
+      short: '點子豐富直覺敏銳，擅長突破既有框架',
+      pairs: ['18/81','79/97','36/63','24/42'],
+      core: '靈感源源不絕，對未知與創新充滿好奇，不愛千篇一律。',
+      career: '適合設計、行銷、研發、數位科技與創意自由業。',
+      relation: '重視心靈共鳴與思考深度，穩定表達能讓關係更安心。',
+      advice: '規律作息能穩住思緒，把靈感化為可執行的小步驟。'
+    },
+    '六煞': {
+      type: 'caution', trait: '情感', motto: '細膩魅力',
+      short: '審美出眾親和細膩，懂得體察他人感受',
+      pairs: ['16/61','47/74','38/83','29/92'],
+      core: '體貼柔和、觀察入微，對美感與氛圍相當敏銳。',
+      career: '適合美學、社群媒體、公關服務與重視體驗品質的領域。',
+      relation: '重感情、善營造溫暖關係，需留意別把他人情緒全攬上身。',
+      advice: '練習情緒界線與定期獨處充電，魅力會更從容。'
+    },
+    '禍害': {
+      type: 'caution', trait: '口才', motto: '言辭銳利',
+      short: '表達流暢反應敏銳，善用溝通創造影響',
+      pairs: ['17/71','89/98','46/64','23/32'],
+      core: '口才佳、直率坦誠，想法明確且具說服力。',
+      career: '適合講師、主持、銷售、談判與內容傳播工作。',
+      relation: '出發點常是好意，說話前先肯定對方會讓互動更加分。',
+      advice: '留一秒緩衝感受對方狀態，並留意喉嚨與作息保養。'
+    }
+  };
+
+  var YEAR_SUMMARIES = {
+    '天醫': '財運亨通，專業回報提升，宜把握合作與正財機遇。',
+    '生氣': '貴人相助，人緣亮眼，善用團隊協作可事半功倍。',
+    '延年': '事業躍升，專業能見度高，適合承擔關鍵責任。',
+    '伏位': '沉潛蓄勢，穩健守成，適合進修充電與打穩基礎。',
+    '絕命': '行動動能強，宜分段推進並做好風險與資金控管。',
+    '五鬼': '靈感與轉型機會多，宜保留彈性預算並落實計畫。',
+    '六煞': '人際與美感題材活絡，情緒細膩宜適時留白放鬆。',
+    '禍害': '溝通表達舞台增多，直率之外多一分同理更加順暢。'
+  };
+
+  var YEAR_DETAILS = {
+    '天醫': { career: '適合深耕專業、爭取合理報酬', wealth: '財運平穩向上，利於長期規劃', social: '易遇務實真誠的合作夥伴' },
+    '生氣': { career: '跨界與團隊交流順暢', wealth: '合作或介紹帶來好收穫', social: '人緣佳，適合多參與社群' },
+    '延年': { career: '建立專業權威的好年份', wealth: '正財穩定，宜紀律儲蓄', social: '多傾聽他人節奏減少壓力' },
+    '伏位': { career: '優化流程、累積實力', wealth: '保守理財，不急追高', social: '以耐心穩定培養信任' },
+    '絕命': { career: '挑戰新任務宜分階段驗證', wealth: '波動較大，務必設好停損', social: '放慢語氣避免衝動決定' },
+    '五鬼': { career: '嘗試新技能與創新專案', wealth: '預留預備金因應計畫外開銷', social: '以具體文字確認彼此共識' },
+    '六煞': { career: '適合經營形象與個人品牌', wealth: '留意品味消費保持預算', social: '適時獨處避免情緒內耗' },
+    '禍害': { career: '教學、簡報、銷售發揮空間大', wealth: '靠溝通創收，合約條款宜細看', social: '多份緩衝減少言語誤會' }
+  };
+
+  var STAR_ORDER = ['天醫','生氣','延年','伏位','絕命','五鬼','六煞','禍害'];
+  var PAIR_MAP = {};
+  STAR_ORDER.forEach(function (star) {
+    STAR_META[star].pairs.forEach(function (grp, idx) {
+      var lv = Math.min(4, idx + 1);
+      grp.split('/').forEach(function (p) { PAIR_MAP[p] = { star: star, level: lv }; });
+    });
+  });
+
+  function lookupPair(pair) {
+    if (PAIR_MAP[pair]) return PAIR_MAP[pair];
+    return { star: '伏位', level: 4 };
+  }
+
+  function parseDigitsToMagnetic(rawStr) {
+    var digits = String(rawStr || '').replace(/\D/g, '');
+    if (digits.length < 2) return [];
+    var out = [];
+    var anchors = [];
+    for (var i = 0; i < digits.length; i++) {
+      if (digits[i] !== '0' && digits[i] !== '5') anchors.push({ idx: i, ch: digits[i] });
+    }
+    if (anchors.length === 0) {
+      for (var z = 0; z < digits.length - 1; z++) {
+        var zp = digits[z] + digits[z + 1];
+        out.push({ raw: zp, pair: zp, star: '伏位', type: 'good', level: 4, boost: false, hidden: zp.indexOf('0') !== -1, note: '伏位' });
+      }
+      return out;
+    }
+    if (anchors[0].idx > 0) {
+      var lead = digits.slice(0, anchors[0].idx);
+      var lp = lead.length >= 2 ? lead.slice(0, 2) : (lead + lead);
+      out.push({ raw: lead, pair: lp, star: '伏位', type: 'good', level: 4, boost: lead.indexOf('5') !== -1 && lead.indexOf('0') === -1, hidden: lead.indexOf('0') !== -1, note: '伏位' });
+    }
+    for (var a = 0; a < anchors.length - 1; a++) {
+      var A = anchors[a], B = anchors[a + 1];
+      var mid = digits.slice(A.idx + 1, B.idx);
+      var rawSeg = digits.slice(A.idx, B.idx + 1);
+      var pair = A.ch + B.ch;
+      var info = lookupPair(pair);
+      var has5 = mid.indexOf('5') !== -1, has0 = mid.indexOf('0') !== -1;
+      var notes = [];
+      if (has5) notes.push('強化');
+      if (has0) notes.push('隱性');
+      out.push({ raw: rawSeg, pair: pair, star: info.star, type: STAR_META[info.star].type, level: info.level, boost: has5, hidden: has0, note: notes.join('・') });
+    }
+    var lastIdx = anchors[anchors.length - 1].idx;
+    if (lastIdx < digits.length - 1) {
+      var tail = digits.slice(lastIdx + 1);
+      var tp = tail.length >= 2 ? tail.slice(-2) : (tail + tail);
+      out.push({ raw: tail, pair: tp, star: '伏位', type: 'good', level: 4, boost: tail.indexOf('5') !== -1 && tail.indexOf('0') === -1, hidden: tail.indexOf('0') !== -1, note: '伏位' });
+    }
+    return out;
+  }
+
+  function analyzeSequence(items) {
+    var counts = {}, weights = {};
+    STAR_ORDER.forEach(function (s) { counts[s] = 0; weights[s] = 0; });
+    var goodCount = 0, badCount = 0;
+    items.forEach(function (it) {
+      counts[it.star] = (counts[it.star] || 0) + 1;
+      weights[it.star] = (weights[it.star] || 0) + (5 - it.level) * (it.boost ? 1.35 : 1) * (it.hidden ? 0.72 : 1);
+      if (it.type === 'good') goodCount++; else badCount++;
+    });
+    var total = goodCount + badCount || 1;
+    var goodPct = Math.round((goodCount / total) * 100);
+    var badPct = 100 - goodPct;
+    var ranked = STAR_ORDER.map(function (s) {
+      return { star: s, count: counts[s], weight: weights[s], type: STAR_META[s].type };
+    }).sort(function (a, b) { return b.weight !== a.weight ? b.weight - a.weight : b.count - a.count; });
+    var maxW = Math.max.apply(null, ranked.map(function (r) { return r.weight; }).concat([1]));
+    return { items: items, counts: counts, weights: weights, maxW: maxW, goodCount: goodCount, badCount: badCount, goodPct: goodPct, badPct: badPct, primary: ranked[0], secondary: ranked[1] && ranked[1].count > 0 ? ranked[1] : null };
+  }
+
+  function buildRadarSvg(weights, maxW) {
+    var cx = 70, cy = 70, r = 44, n = STAR_ORDER.length;
+    function pt(i, k) {
+      var a = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+      return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k];
+    }
+    var rings = [0.33, 0.66, 1].map(function (k) {
+      return '<polygon points="' + STAR_ORDER.map(function (_, i) { var p = pt(i, k); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="#d5cab5" stroke-width="0.9"/>';
+    }).join('');
+    var axes = STAR_ORDER.map(function (_, i) {
+      var p = pt(i, 1);
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="#dfd5c3" stroke-width="0.8"/>';
+    }).join('');
+    var poly = STAR_ORDER.map(function (s, i) {
+      var p = pt(i, Math.max(0.16, (weights[s] || 0) / maxW));
+      return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    }).join(' ');
+    var labels = STAR_ORDER.map(function (s, i) {
+      var p = pt(i, 1.32);
+      var col = STAR_META[s].type === 'good' ? '#1e4b40' : '#8d4239';
+      return '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3.5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + col + '">' + s + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 140 140" role="img" aria-label="八星能量雷達圖">' + rings + axes + '<polygon points="' + poly + '" fill="rgba(184,145,78,0.34)" stroke="#b8914e" stroke-width="1.6" stroke-linejoin="round"/>' + labels + '</svg>';
+  }
+
+  function renderTimelineItem(year, mmdd) {
+    var yCode = String(year).padStart(4, '0') + mmdd;
+    var yAn = analyzeSequence(parseDigitsToMagnetic(yCode));
+    var ms = yAn.primary.star;
+    var isBad = STAR_META[ms].type === 'caution';
+    var dt = YEAR_DETAILS[ms];
+    return '<div class="tl-item' + (isBad ? ' bad' : '') + '">' +
+      '<span class="tl-dot"></span>' +
+      '<div class="tl-row-top">' +
+        '<span class="yr-badge">' + year + '</span>' +
+        '<span class="tl-name">' + ganzhi(year) + '・' + ms + '年</span>' +
+      '</div>' +
+      '<p class="tl-desc">' + YEAR_SUMMARIES[ms] + '<br>事業：' + dt.career + '｜財運：' + dt.wealth + '｜人際：' + dt.social + '</p>' +
+    '</div>';
+  }
+
+  var state = { tab: 'birth', lastCopy: '', lastFile: '數字易經報告.txt', mmdd: '0515' };
+  var inYear = document.getElementById('inYear');
+  var inMonth = document.getElementById('inMonth');
+  var inDay = document.getElementById('inDay');
+  var inHour = document.getElementById('inHour');
+  var inPhone = document.getElementById('inPhone');
+  var birthPreview = document.getElementById('birthPreview');
+  var phonePreview = document.getElementById('phonePreview');
+  var errMsg = document.getElementById('errMsg');
+  var loaderBox = document.getElementById('loaderBox');
+  var resultsBox = document.getElementById('results');
+  var toastEl = document.getElementById('toast');
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function getBirthCode() {
+    var y = String(parseInt(inYear.value, 10) || '').padStart(4, '0');
+    var m = String(parseInt(inMonth.value, 10) || '').padStart(2, '0');
+    var d = String(parseInt(inDay.value, 10) || '').padStart(2, '0');
+    return { y: y, m: m, d: d, code: y + m + d, pretty: y + '.' + m + '.' + d };
+  }
+
+  function syncPreviews() {
+    var b = getBirthCode();
+    birthPreview.textContent = b.code.length === 8 ? b.code : '請填完整日期';
+    phonePreview.textContent = inPhone.value.replace(/\D/g, '') || '未輸入';
+  }
+  [inYear, inMonth, inDay, inPhone].forEach(function (el) { el.addEventListener('input', syncPreviews); });
+  syncPreviews();
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.getElementById('pane-birth').style.display = state.tab === 'birth' ? 'block' : 'none';
+      document.getElementById('pane-phone').style.display = state.tab === 'phone' ? 'block' : 'none';
+      errMsg.textContent = '';
+    });
+  });
+
+  function copyReport() {
+    function done() { toast('已複製解析報告文字'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.lastCopy).then(done).catch(fb);
+    } else fb();
+    function fb() {
+      var ta = document.createElement('textarea');
+      ta.value = state.lastCopy;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  function downloadReport() {
+    var blob = new Blob([state.lastCopy], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = state.lastFile;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('已下載完整報告');
+  }
+
+  function renderReport(mode, label, code, mmdd) {
+    var items = parseDigitsToMagnetic(code);
+    if (!items.length) { errMsg.textContent = '無法拆解有效數字，請重新輸入。'; return; }
+    var an = analyzeSequence(items);
+    var p = an.primary.star, s = an.secondary ? an.secondary.star : null;
+    var pm = STAR_META[p], sm = s ? STAR_META[s] : null;
+    var nowY = new Date().getFullYear();
+
+    // Connected pills
+    var flowHtml = items.map(function (it, idx) {
+      var isBad = it.type === 'caution';
+      var dotCls = it.boost ? 'boost' : it.hidden ? 'hidden' : isBad ? 'bad' : '';
+      var metaParts = [];
+      if (it.boost) metaParts.push('強化');
+      if (it.hidden) metaParts.push('隱性');
+      metaParts.push(it.level + '級');
+      var arrow = idx < items.length - 1 ? '<span class="flow-arrow">→</span>' : '';
+      return '<div class="flow-node">' +
+        '<div class="flow-pill' + (isBad ? ' bad' : '') + '">' + it.pair + '<span class="flow-dot ' + dotCls + '"></span></div>' +
+        '<span class="flow-star">' + it.star + '</span>' +
+        '<span class="flow-meta' + (isBad ? ' bad' : '') + '">' + metaParts.join('·') + '</span>' +
+      '</div>' + arrow;
+    }).join('');
+
+    var miniTraits = STAR_ORDER.filter(function (st) { return an.counts[st] > 0; }).map(function (st) {
+      return '<div>' + st + '（' + STAR_META[st].trait + '）<b>' + an.counts[st] + ' 組</b></div>';
+    }).join('');
+
+    var html = '';
+    // Report bar
+    html += '<div class="report-bar reveal"><div class="report-bar-title">' + label + '・解析報告</div>' +
+      '<button type="button" class="icon-btn" id="btnTopShare" aria-label="複製分享">↗</button></div>';
+
+    // Summary + Flow
+    html += '<section class="card reveal">' +
+      '<div class="summary-head">' +
+        '<h2>命格：' + p + (s || '') + '・' + pm.motto + '</h2>' +
+        '<p>' + pm.short + '</p>' +
+      '</div>' +
+      '<div class="flow-wrap">' + flowHtml + '</div>' +
+    '</section>';
+
+    // Energy & Radar
+    html += '<section class="card reveal">' +
+      '<div class="energy-grid">' +
+        '<div>' +
+          '<h3 class="energy-title">能量分佈與吉凶比例</h3>' +
+          '<div class="energy-stats"><span class="g">吉星 ' + an.goodPct + '%</span>・<span class="b">凶星 ' + an.badPct + '%</span></div>' +
+          '<div class="ratio-track"><div class="ratio-g" style="width:' + an.goodPct + '%"></div><div class="ratio-b" style="width:' + an.badPct + '%"></div></div>' +
+          '<div class="energy-mini-traits">' + miniTraits + '</div>' +
+        '</div>' +
+        '<div class="radar-wrap">' + buildRadarSvg(an.weights, an.maxW) + '</div>' +
+      '</div>' +
+    '</section>';
+
+    // Yearly Fortune (birth only)
+    var yLines = [];
+    if (mode === 'birth' && mmdd) {
+      state.mmdd = mmdd;
+      var tl = '';
+      for (var y = nowY; y < nowY + 5; y++) {
+        tl += renderTimelineItem(y, mmdd);
+        var yAn = analyzeSequence(parseDigitsToMagnetic(String(y).padStart(4, '0') + mmdd));
+        yLines.push('・' + y + ' ' + ganzhi(y) + '・' + yAn.primary.star + '年：' + YEAR_SUMMARIES[yAn.primary.star]);
+      }
+      html += '<section class="card reveal">' +
+        '<div class="tl-head"><h3>未來流年運勢（' + nowY + '–' + (nowY + 4) + '）</h3></div>' +
+        '<div class="tl-list">' + tl + '</div>' +
+        '<div class="yr-query"><input id="customYr" type="number" min="1900" max="2100" value="' + (nowY + 5) + '" placeholder="輸入任意西元年"><button type="button" id="btnYr">查詢年份</button></div>' +
+        '<div id="customYrOut" style="margin-top:10px"></div>' +
+      '</section>';
+    }
+
+    // Reading Card
+    html += '<section class="card reveal">' +
+      '<h3 class="energy-title">先天綜合解析</h3>' +
+      '<div class="reading-list">' +
+        '<div class="r-block"><h4>核心性格</h4><p>' + pm.core + (sm ? ' 另帶有' + s + '特質：' + sm.core : '') + '</p></div>' +
+        '<div class="r-block"><h4>事業與財運傾向</h4><p>' + pm.career + (sm ? ' ' + sm.career : '') + '</p></div>' +
+        '<div class="r-block"><h4>感情與人際特質</h4><p>' + pm.relation + (sm ? ' ' + sm.relation : '') + '</p></div>' +
+        '<div class="r-block"><h4>開運小建議</h4><p>' + pm.advice + '</p></div>' +
+      '</div>' +
+    '</section>';
+
+    // Bottom dual buttons
+    html += '<div class="action-bar reveal">' +
+      '<button type="button" class="btn-ink" id="btnDownload">下載完整報告</button>' +
+      '<button type="button" class="btn-outline" id="btnCopy">複製分享</button>' +
+    '</div>';
+
+    var seqText = items.map(function (it) { return it.pair + '(' + it.star + '・' + it.level + '級' + (it.note ? '・' + it.note : '') + ')'; }).join(' → ');
+    var lines = [
+      '【數字易經・生命密碼】' + label + ' 解析報告',
+      '數值：' + code + (mode === 'birth' && inHour.value ? '（' + inHour.value + '）' : ''),
+      '命格：' + p + (s || '') + '・' + pm.motto,
+      '拆解流：' + seqText,
+      '能量比例：吉星 ' + an.goodPct + '%｜凶星 ' + an.badPct + '%',
+      '',
+      '▸ 核心性格：' + pm.core,
+      '▸ 事業與財運：' + pm.career,
+      '▸ 感情與人際：' + pm.relation,
+      '▸ 開運小建議：' + pm.advice
+    ];
+    if (yLines.length) {
+      lines.push('', '【未來流年運勢】');
+      lines = lines.concat(yLines);
+    }
+    state.lastCopy = lines.join('\n');
+    state.lastFile = '數字易經-' + code + '.txt';
+
+    resultsBox.innerHTML = html;
+    resultsBox.classList.add('show');
+
+    document.getElementById('btnTopShare').addEventListener('click', copyReport);
+    document.getElementById('btnCopy').addEventListener('click', copyReport);
+    document.getElementById('btnDownload').addEventListener('click', downloadReport);
+    var btnYr = document.getElementById('btnYr');
+    if (btnYr) {
+      btnYr.addEventListener('click', function () {
+        var yv = parseInt(document.getElementById('customYr').value, 10);
+        var out = document.getElementById('customYrOut');
+        if (isNaN(yv) || yv < 1000 || yv > 9999) {
+          out.innerHTML = '<p class="err-msg">請輸入 4 碼西元年份。</p>';
+          return;
+        }
+        out.innerHTML = '<div class="tl-list">' + renderTimelineItem(yv, state.mmdd) + '</div>';
+      });
+    }
+  }
+
+  function run(fn) {
+    errMsg.textContent = '';
+    resultsBox.classList.remove('show');
+    loaderBox.classList.add('show');
+    setTimeout(function () {
+      loaderBox.classList.remove('show');
+      fn();
+      resultsBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 380);
+  }
+
+  document.getElementById('btnBirth').addEventListener('click', function () {
+    var b = getBirthCode();
+    var yi = parseInt(inYear.value, 10), mi = parseInt(inMonth.value, 10), di = parseInt(inDay.value, 10);
+    if (isNaN(yi) || yi < 1900 || yi > 2100 || isNaN(mi) || mi < 1 || mi > 12 || isNaN(di) || di < 1 || di > 31) {
+      errMsg.textContent = '請輸入正確的西元出生年月日。';
+      return;
+    }
+    run(function () { renderReport('birth', b.pretty, b.code, b.m + b.d); });
+  });
+
+  document.getElementById('btnPhone').addEventListener('click', function () {
+    var code = inPhone.value.replace(/\D/g, '');
+    if (code.length < 4) {
+      errMsg.textContent = '請輸入至少 4 碼手機號碼。';
+      return;
+    }
+    run(function () { renderReport('phone', code, code, null); });
+  });
+
+  inPhone.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('btnPhone').click();
+  });
+
+  // 初次載入顯示範例報告
+  renderReport('birth', '1990.05.15', '19900515', '0515');
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
