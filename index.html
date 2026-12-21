@@ -730,14 +730,14 @@ body {
   };
 
   var HIDDEN_0_NOTES = {
-    '天醫': '財路與回報偏向間接、延遲或檯面下運作，表面不動聲色但須防帳務不透明與憑證爭議。',
+    '天醫': '財路與回報偏向間接、延遲或檯面下運作，須防帳務不透明與憑證爭議。',
     '生氣': '助力多在私下或檯面下牽線，過程未必公開透明，宜先確認彼此真實條件與回報期待。',
-    '延年': '容易背負隱形重擔或私下掌控全局，表面不動聲色實則高度緊繃，須防權責不透明。',
-    '伏位': '表面平靜實則內在觀望壓抑或私下拖延，不透明的等待期易累積暗傷，宜訂檢核日。',
+    '延年': '容易背負隱形重擔或私下掌控全局，內在高度緊繃，須防權責不透明。',
+    '伏位': '外顯平靜，實則內在觀望壓抑或私下拖延，不透明的等待期易累積壓力，宜訂檢核日。',
     '絕命': '風險與高波動藏於暗處或檯面下操作，資訊不透明時切忌孤注一擲，務必留足緩衝。',
-    '五鬼': '偏暗自盤算醞釀變化、表面不動聲色，容易產生猜忌與資訊落差，關鍵事項宜攤開確認。',
+    '五鬼': '偏暗自盤算與醞釀變化，容易產生猜忌與資訊落差，關鍵事項宜攤開確認。',
     '六煞': '情感與人際拉扯多在私下曖昧或檯面下糾葛，內耗不透明，講清邊界最能止損。',
-    '禍害': '偏表面忍著不動聲色、私下挑剔抱怨或背後起口舌，累積到最後容易一次爆發傷和氣。'
+    '禍害': '容易壓在心裡、私下挑剔抱怨或背後起口舌，累積過久易一次爆發傷和氣。'
   };
 
   var SUB_CATS = {
@@ -820,7 +820,7 @@ body {
     '禍害+天醫': '開口生財格局：靠口才、表達與教學說服力變現，講得清楚又能拿得到回報。',
     '生氣+伏位': '好人緣與好心態穩定延續，宜把握貴人機會同時守住財庫。',
     '生氣+生氣': '雙重強化貴人與人緣能量，轉介與合作機會加倍，記得篩選高價值連結。',
-    '五鬼+伏位': '創意念頭與內心猜忌容易長期反覆醞釀，表面不動聲色實則暗自盤算，宜攤開寫清而非悶想。',
+    '五鬼+伏位': '創意念頭與內心猜忌容易長期反覆醞釀，關鍵想法宜攤開寫清而非獨自悶想。',
     '絕命+延年': '敢拚衝刺後能以強勢執行力抓結果，作風硬派、易高壓操勞或凡事握在自己手裡。',
     '延年+絕命': '先以高標準掌控全局，接著轉向非黑即白的硬拚衝刺，易在僵化與極端間劇烈拉扯。',
     '絕命+絕命': '雙重極端與高波動疊加，決策非黑即白、易不按常理出牌，投資與關係皆易失衡越界或大起大落。',
@@ -1195,10 +1195,12 @@ body {
       var col = c === 'good' ? '#1e4b40' : c === 'fu' ? '#8c6e34' : '#8d4239';
       return '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3.2).toFixed(1) + '" text-anchor="middle" font-size="8.8" font-weight="700" fill="' + col + '">' + s + '(' + (counts[s] || 0) + ')</text>';
     }).join('');
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 164" width="164" height="164" role="img" aria-label="八星能量雷達圖">' +
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 186" width="164" height="186" role="img" aria-label="八星能量雷達圖（加權口徑）">' +
       rings + axes +
       '<polygon points="' + poly + '" fill="rgba(184,145,78,0.34)" stroke="#b8914e" stroke-width="1.6" stroke-linejoin="round"/>' +
-      dots + labels + '</svg>';
+      dots + labels +
+      '<text x="82" y="170" text-anchor="middle" font-size="8.6" font-weight="700" fill="#5a4112">加權口徑（括號為組數）</text>' +
+      '<text x="82" y="181" text-anchor="middle" font-size="7.6" fill="#6c6356">0 組頂點嚴格落於中心</text></svg>';
   }
 
   /**
@@ -1243,7 +1245,13 @@ body {
         }
         if (birthCtx.pairSet && birthCtx.pairSet[it.pair] && !seenRes['dup:' + it.pair]) {
           seenRes['dup:' + it.pair] = true;
-          resonances.push({ type: 'dup', text: '同頻共振：' + it.pair + it.star + '・議題放大' });
+          var isGoodDup = STAR_META[it.star].cat === 'good';
+          resonances.push({
+            type: isGoodDup ? 'fill' : 'dup',
+            text: isGoodDup
+              ? ('同頻共振（強化）：' + it.pair + it.star)
+              : ('同頻共振（留意）：' + it.pair + it.star + '・議題放大')
+          });
         }
       });
     }
@@ -1254,8 +1262,9 @@ body {
     var ms = yInfo.primary ? yInfo.primary.star : '伏位';
     var t = YEAR_TIPS[ms];
     if (yInfo.primary && yInfo.primary.zeroCnt >= 2) {
-      if (ms === '天醫') return '機會浮現但入帳易延遲：財緣與專業回報雖轉強，仍受「雙0・極隱」影響，簽收與回收宜留緩衝。';
-      return '機會浮現但顯化易延遲：' + t.sum.replace(/。$/, '') + '，因含「雙0・極隱」宜穩步確認細節。';
+      var rawTag = yInfo.primary.raw && yInfo.primary.raw !== yInfo.primary.pair ? (yInfo.primary.raw + '→' + yInfo.primary.pair) : yInfo.primary.pair;
+      if (ms === '天醫') return '機會浮現但顯化偏慢：財緣與專業回報雖出現訊號，但因規則衍生之「雙0・極隱（' + rawTag + '）」，簽收、入帳與憑證宜留緩衝。';
+      return '機會浮現但顯化偏慢：' + t.sum.replace(/。$/, '') + '；因規則衍生之「雙0・極隱（' + rawTag + '）」，建議放慢節奏並逐項核對。';
     }
     return t.sum;
   }
@@ -1277,8 +1286,9 @@ body {
     });
     if (hiddenList.length) {
       var hNotes = hiddenList.map(function (it) {
-        var dblTag = it.zeroCnt >= 2 ? '【雙0・極隱】' : '【隱·0】';
-        return dblTag + it.pair + it.star + '：' + (HIDDEN_0_NOTES[it.star] || '相關議題易藏在檯面下或延後顯現');
+        var rawDisp = it.raw && it.raw !== it.pair ? (it.raw + '→' + it.pair) : it.pair;
+        var dblTag = it.zeroCnt >= 2 ? '【雙0・極隱｜規則衍生】' : '【隱・0｜規則衍生】';
+        return dblTag + rawDisp + ' ' + it.star + '：' + (HIDDEN_0_NOTES[it.star] || '相關議題易藏在檯面下或延後顯現');
       });
       parts.push(hNotes.join(' '));
     } else if (!skip22Fu) {
@@ -1429,7 +1439,7 @@ body {
     else if (overlapBad.length) summary = '此號偏強化本命原有張力，未明顯補缺，建議搭配另一組較溫和的連絡方式平衡使用。';
     else summary = '此號與本命能量走向相近，呈現穩健延續的效果。';
     return {
-      birthPretty: bClean.slice(0,4) + '.' + bClean.slice(4,6) + '.' + bClean.slice(6,8),
+      birthPretty: bClean.slice(0,4) + '/' + bClean.slice(4,6) + '/' + bClean.slice(6,8),
       birthCode: bClean, filled: filled, overlapBad: overlapBad, overlapGood: overlapGood, summary: summary
     };
   }
@@ -1493,13 +1503,13 @@ body {
       '禍害': '直率好辯與口舌摩擦'
     };
     var badWarnTxt = an.activeBad.length
-      ? ' 當中需留意【' + an.activeBad.map(function (r) { return r.star; }).join('、') + '】帶來的' + an.activeBad.slice(0, 2).map(function (r) { return badWarnMap[r.star] || '失衡風險'; }).join('與') + '。'
+      ? ' 風險提醒：需留意【' + an.activeBad.map(function (r) { return r.star; }).join('、') + '】帶來的' + an.activeBad.slice(0, 2).map(function (r) { return badWarnMap[r.star] || '失衡風險'; }).join('、') + '。'
       : '';
     var b1 = isPhone
       ? (openPair && openPair.cat === 'bad'
           ? (fusionLead + '前段由【' + openPair.pair + openPair.star + '】打頭陣，第一印象偏' + STAR_META[openPair.star].tension + '；中後段轉入【' + p + (sm ? '、' + s : '') + '】的節奏，整體呈現先帶鋒芒後轉' + (sm ? STAR_META[s].tension : STAR_META[p].tension) + '的氣場。')
-          : (fusionLead + '對外第一印象以【' + p + '】為主軸，' + pm.phoneTone + (sm ? ' 同時交織【' + s + '】' + STAR_META[s].tension + '的質感。' : '') + (an.fuCnt > 0 ? ' 內含伏位延續，整體偏保守拉長前氣。' : '')))
-      : (fusionLead + '內在核心由【' + p + '】驅動' + (sm ? '，並與【' + s + '】相互牽引' : '') + '，在' + pm.tension + (sm ? '與' + STAR_META[s].tension : '') + '之間擺盪；順用時能展現執行力，偏用時則容易放大固執或失衡風險。' + badWarnTxt);
+          : (fusionLead + '對外第一印象以【' + p + '】為主軸，' + pm.phoneTone + (sm ? ' 同時交織【' + s + '】' + STAR_META[s].tension + '的質感。' : '') + (an.fuCnt > 0 ? ' 內含伏位延續，整體偏保守並拉長前氣。' : '')))
+      : (fusionLead + '內在核心由【' + p + '】驅動' + (sm ? '，搭配【' + s + '】共同作用' : '') + '，在' + pm.tension + (sm ? '以及' + STAR_META[s].tension : '') + '之間擺盪；順用時能展現執行力，偏用時容易放大固執或失衡風險。' + badWarnTxt);
 
     // 事業與財運：交集篩選 Top 3–4 精準方向（嚴格去重）
     var b2 = '綜合全部現存磁場交集篩選，最適配的發展方向為：【' + an.topRoles.join('、') + '】。' +
@@ -1519,10 +1529,14 @@ body {
       : (relList.slice(0, -1).join('；') + '，同時' + relList[relList.length - 1]);
     var b3 = (isPhone ? '使用此號的對外互動風格，' : '在感情與人際上，') + relJoined + '。';
 
-    // 建議：嚴格區隔手機（無健康保養）vs 生日，並納入所有現存挑戰星（不遺漏五鬼）
-    var b4 = isPhone
-      ? (pm.phoneAdvice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】：' + STAR_META[r.star].phoneAdvice; }).join(' ') : ''))
-      : (pm.advice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】：' + STAR_META[r.star].advice; }).join(' ') : ''));
+    // 建議：區分「風險提醒」與「建議行動」，並嚴格區隔手機（無健康保養）vs 生日
+    var b4Risk = an.activeBad.length
+      ? ('風險提醒：' + an.activeBad.slice(0, 3).map(function (r) { return '【' + r.star + '】' + (badWarnMap[r.star] || '失衡消耗'); }).join('；') + '。')
+      : '風險提醒：本組無顯著挑戰星集中，仍宜維持作息與邊界感。';
+    var b4Act = isPhone
+      ? ('建議行動：' + pm.phoneAdvice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】' + STAR_META[r.star].phoneAdvice; }).join(' ') : ''))
+      : ('建議行動：' + pm.advice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】' + STAR_META[r.star].advice; }).join(' ') : ''));
+    var b4 = b4Risk + '\n' + b4Act;
 
     // 尾數收尾觀察（保留「含 5 強化」標記）
     var tailNote = '';
@@ -1577,9 +1591,10 @@ body {
       '<section class="card reveal">' +
         '<div class="energy-grid">' +
           '<div><h3 class="energy-title">三段式能量比例與分佈</h3>' +
-          '<div class="energy-stats"><span class="g">吉星 ' + an.goodPctStr + '%</span><span class="f">伏位(延續) ' + an.fuPctStr + '%</span><span class="b">挑戰星（原稱凶星） ' + an.badPctStr + '%</span></div>' +
+          '<div style="font-size:11.2px;color:var(--muted);margin:-2px 0 4px">▸ 未加權・組數比例（共 ' + an.validPairs.length + ' 組有效配對，各組等重）</div>' +
+          '<div class="energy-stats"><span class="g">吉星 ' + an.goodPctStr + '%（' + an.goodCnt + '組）</span><span class="f">伏位(延續) ' + an.fuPctStr + '%（' + an.fuCnt + '組）</span><span class="b">挑戰星 ' + an.badPctStr + '%（' + an.badCnt + '組）</span></div>' +
           '<div class="ratio-track"><div class="ratio-g" style="width:' + an.goodPct + '%"></div><div class="ratio-f" style="width:' + an.fuPct + '%"></div><div class="ratio-b" style="width:' + an.badPct + '%"></div></div>' +
-          '<div class="weight-note">能量加權參考：吉星 <b>' + an.wGoodPctStr + '%</b>・伏位 <b>' + an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + an.wBadPctStr + '%</b><br>※ 雷達圖採能量加權口徑（1級=4→4級=1，5強化×1.3，0隱性×0.78）</div>' +
+          '<div class="weight-note">▸ <b>加權能量比例</b>（依級數與 0／5 權重計算）：吉星 <b>' + an.wGoodPctStr + '%</b>・伏位 <b>' + an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + an.wBadPctStr + '%</b><br>※ 未加權看「組數多寡」，加權看「強度佔比」；右側雷達圖採<b>加權口徑</b>。</div>' +
           '<div class="energy-mini-traits">' + miniTraits + '</div></div>' +
           '<div class="radar-wrap">' + radarSvg + '</div>' +
         '</div>' +
@@ -1599,7 +1614,7 @@ body {
           '<div class="r-block"><h4>' + titles[1] + '</h4><p>' + esc(b1) + '</p></div>' +
           '<div class="r-block"><h4>' + titles[2] + '</h4><p>' + esc(b2) + '</p></div>' +
           '<div class="r-block"><h4>' + titles[3] + '</h4><p>' + esc(b3) + '</p></div>' +
-          '<div class="r-block gold"><h4>' + titles[4] + '</h4><p>' + esc(b4) + '</p></div>' +
+          '<div class="r-block gold"><h4>' + titles[4] + '</h4><p style="white-space:pre-line">' + esc(b4) + '</p></div>' +
         '</div>' +
       '</section>' +
       '<section class="card reveal">' +
@@ -1643,8 +1658,14 @@ body {
       '</section>';
     }
 
-    var DISCLAIMER_NUM = '※ 數字僅呈現氣質傾向與潛在風險，無法判定個人品格、道德底線或感情選擇；現實結果仍取決於個人作為與客觀條件。';
-    rightHtml += '<p class="disclaimer-line" style="margin:6px 0 2px;font-size:11.6px;color:var(--muted);line-height:1.5;text-align:center">' + DISCLAIMER_NUM + '</p>' +
+    var LEGEND_HTML = '<div class="r-block" style="margin-top:8px;font-size:11.6px;line-height:1.58"><h4>計算與判讀說明</h4>' +
+      '<p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
+      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」，內文同步列原始碼段（例：3008→38）以利核對。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
+      '<b>• 伏位承接：</b>伏位本身不具獨立吉凶，依規則標註「承接前一組非伏位磁場」，代表該特質的延續與觀望期。<br>' +
+      '<b>• 立春年界：</b>流年干支以西元年份簡略對照；傳統年界以立春（約國曆 2/4）為準，非 1/1。</p></div>';
+    var DISCLAIMER_NUM = '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
+    rightHtml += '<section class="card reveal">' + LEGEND_HTML + '</section>' +
+      '<p class="disclaimer-line" style="margin:6px 0 2px;font-size:11.6px;color:var(--muted);line-height:1.5;text-align:center">' + DISCLAIMER_NUM + '</p>' +
       '<div class="btn-row-3 reveal">' +
       '<button type="button" class="btn-outline" id="btnCopy">一鍵複製</button>' +
       '<button type="button" class="btn-outline" id="btnPrintNum">列印／另存 PDF</button>' +
@@ -2235,7 +2256,7 @@ body {
       '.wn{font-size:11.2px;color:#6c6356;background:#f4efe5;border-radius:7px;padding:5px 8px;margin-top:6px}' +
       '@media(max-width:600px){.rg,.eg,.hc,.sg,.str,.ts{grid-template-columns:1fr}}' +
       '@page{size:A4 portrait;margin:10mm}' +
-      '@media print{body{background:#fff;padding:0;line-height:1.45}.wrap{max-width:100%;gap:6px}.pb{display:none}.card{background:#fff;box-shadow:none;padding:9px 12px;margin:0}.tl{gap:5px}.ti{padding:6px 9px}.cb{padding:4px 8px;margin-top:4px;font-size:11.5px}.rb{padding:7px 10px}.rg{gap:6px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+      '@media print{body{background:#fff;padding:0;line-height:1.52}.wrap{max-width:100%;gap:7px}.pb{display:none}.card{background:#fff;box-shadow:none;padding:10px 13px;margin:0;break-inside:avoid;page-break-inside:avoid}.tl{gap:6px}.ti{padding:6px 9px}.cb{padding:5px 8px;margin-top:4px;font-size:11.5px}.rb{padding:8px 10px}.rg{gap:7px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
     return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
       '<title>' + esc(pageTitle) + '</title><style>' + css + '</style></head><body>' +
       '<div class="wrap"><div class="hd"><div class="hl">' + buildLogoSvg() + '<div><h1>' + esc(pageTitle) + '</h1><p>' + esc(subtitle) + '</p></div></div>' +
@@ -2280,15 +2301,16 @@ body {
       '<p class="rn">' + esc(c.ruleText) + '｜重點強能量：' + esc(c.strongSummary) + '</p><div class="fl">' + fl + '</div>' +
       (c.stagesHtml ? c.stagesHtml.replace(/stage-grid/g,'sg').replace(/stage-box/g,'sb').replace(/sg-lbl/g,'st-lbl').replace(/sg-code/g,'st-c').replace(/sg-desc/g,'st-d') : '') + '</div>' +
       '<div class="card"><div class="eg"><div><h3>三段式能量比例與分佈</h3>' +
-      '<div style="font-size:12.8px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPctStr + '%</span>・<span style="color:#8c6e34">伏位 ' + c.an.fuPctStr + '%</span>・<span style="color:#8d4239">挑戰星（原稱凶星） ' + c.an.badPctStr + '%</span></div>' +
+      '<div style="font-size:11px;color:#6c6356;margin:-2px 0 4px">▸ 未加權・組數比例（共 ' + c.an.validPairs.length + ' 組有效配對，各組等重）</div>' +
+      '<div style="font-size:12.6px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPctStr + '%（' + c.an.goodCnt + '組）</span>・<span style="color:#8c6e34">伏位 ' + c.an.fuPctStr + '%（' + c.an.fuCnt + '組）</span>・<span style="color:#8d4239">挑戰星 ' + c.an.badPctStr + '%（' + c.an.badCnt + '組）</span></div>' +
       '<div class="bar"><div class="bg" style="width:' + c.an.goodPct + '%"></div><div class="bf" style="width:' + c.an.fuPct + '%"></div><div class="bb" style="width:' + c.an.badPct + '%"></div></div>' +
-      '<div class="wn">能量加權參考：吉星 ' + c.an.wGoodPctStr + '%・伏位 ' + c.an.wFuPctStr + '%・挑戰星（原稱凶星） ' + c.an.wBadPctStr + '%（雷達圖採加權口徑）</div>' +
+      '<div class="wn">▸ <b>加權能量比例</b>（1級=4→4級=1，5強化×1.3，0隱性×0.78）：吉星 <b>' + c.an.wGoodPctStr + '%</b>・伏位 <b>' + c.an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + c.an.wBadPctStr + '%</b>（未加權看組數，加權看強度；右側雷達圖採加權口徑）</div>' +
       '<div class="mt">' + c.miniTraits + '</div></div><div style="text-align:center">' + c.radarSvg + '</div></div></div>' +
       '<div class="card"><h3>' + c.titles[0] + '</h3><div class="rg">' +
       '<div class="rb"><h4>' + c.titles[1] + '</h4><p>' + esc(c.b1) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[2] + '</h4><p>' + esc(c.b2) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[3] + '</h4><p>' + esc(c.b3) + '</p></div>' +
-      '<div class="rb"><h4>' + c.titles[4] + '</h4><p>' + esc(c.b4) + '</p></div></div></div>' +
+      '<div class="rb"><h4>' + c.titles[4] + '</h4><p style="white-space:pre-line">' + esc(c.b4) + '</p></div></div></div>' +
       '<div class="card"><h3>關鍵磁場組合與進階格局（共 ' + c.an.combos.length + ' 組）</h3>' + c.combosHtml.replace(/combo-item/g, 'cb').replace(/combo-tag/g, 'ct') +
       '<div class="' + (c.tailExpCls || 'rb') + '" style="margin-top:8px"><h4>尾數收尾觀察</h4><p>' + esc(c.tailNote) + '</p></div></div>';
     if (c.mode === 'phone' && c.compData) {
@@ -2314,8 +2336,12 @@ body {
       }).join('');
       body += '<div class="card"><h3>未來流年運勢</h3><p style="margin:0 0 8px;font-size:11.5px;color:#6c6356">' + esc(c.tlMetaNote || '※ 干支以西元年份簡略對照，傳統年界以立春（約 2/4）為準。') + '</p><div class="tl">' + tl + '</div></div>';
     }
+    body += '<div class="card"><h3>計算與判讀說明</h3><div class="rb"><p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
+      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」，內文同步列原始碼段（例：3008→38）以利核對。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
+      '<b>• 伏位承接：</b>伏位本身不具獨立吉凶，依規則標註「承接前一組非伏位磁場」，代表該特質的延續與觀望期。<br>' +
+      '<b>• 立春年界：</b>流年干支以西元年份簡略對照；傳統年界以立春（約國曆 2/4）為準，非 1/1。</p></div></div>';
     var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + stampYmdHm() + '.html';
-    var footTxt = (c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜' : '數字易經・生命密碼 離線報告｜') + '※ 數字僅呈現氣質傾向與潛在風險，無法判定個人品格、道德底線或感情選擇；現實結果仍取決於個人作為與客觀條件。';
+    var footTxt = (c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜' : '數字易經・生命密碼 離線報告｜') + '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, footTxt));
   }
 
