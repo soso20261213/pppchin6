@@ -20,6 +20,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 @media print{#xian-gate,#xian-gate-lock{display:none!important;}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="app-version" content="v20.1">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="數字易經">
@@ -505,7 +506,7 @@ body {
     <header class="hero">
       <div class="brand-logo" aria-hidden="true">易</div>
       <div>
-        <h1>數字易經・生命密碼</h1>
+        <h1>數字易經・生命密碼 <span id="appVerBadge" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e4d4b4;color:#4f3d1d;vertical-align:middle;margin-left:4px;font-family:sans-serif">v20.1</span></h1>
         <p>探尋數字磁場 ・ 觀象心易問卦</p>
       </div>
     </header>
@@ -1085,7 +1086,7 @@ body {
       var backGood = validPairs.slice(1).filter(function (it) { return it.cat === 'good' && it.level <= 2; });
       if (frontBad.length && backGood.length >= 2) {
         var fb = frontBad[0];
-        var bgDesc = backGood.map(function (it) { return it.pair + it.star + (it.boost ? '(含5)' : ''); }).join('、');
+        var bgDesc = backGood.map(function (it) { return it.pair + it.star + (it.boost ? '（含 5 強化）' : ''); }).join('、');
         pushCombo('吉凶制化', 'heal', '前段' + fb.pair + fb.star + ' → 後段強吉星承接', '後段具【' + bgDesc + '】等高能吉星，能有效緩衝並轉化前段' + fb.star + '的直率張力或波動，形成先磨後順的格局。');
       }
     }
@@ -1335,7 +1336,9 @@ body {
     tab: 'birth', phoneRule: 'skip0', cat: '事業', subCat: '', timeScale: 'auto', mmdd: '0110',
     lastCopy: '', lastIchingCopy: '', lastNumCtx: null, lastIchingCtx: null, customYears: []
   };
-  var APP_VERSION = 'v20';
+  var APP_VERSION = 'v20.1';
+  var appVerBadgeEl = document.getElementById('appVerBadge');
+  if (appVerBadgeEl) appVerBadgeEl.textContent = APP_VERSION;
   var INVEST_RE = /(股市|股票|台股|美股|ETF|基金|投資|期貨|當沖|加密貨幣|比特幣|虛擬幣|買賣|進場|出場|持股|虧損|賺賠|融資|券商)/i;
   function isInvestTopic(cat, subCat, qText) {
     return INVEST_RE.test((subCat || '') + ' ' + (qText || '')) || (cat === '財運' && /投資|買|賣|股/.test((subCat || '') + ' ' + (qText || '')));
@@ -1345,10 +1348,12 @@ body {
       ? '<div class="wn" style="border-left:3px solid #a63d33;color:#7a2e25;background:#f6e7e3;margin-top:8px"><b>※ 投資風險警語：</b>本解析僅供文化思辨與自我檢視參考，<b>不構成任何投資建議、獲利保證或買賣依據</b>；請自行評估財務風險並諮詢合格專業人士。</div>'
       : '<div class="r-block cinn" style="margin-top:8px;font-size:11.6px;padding:7px 10px"><b>※ 投資風險警語：</b>本解析僅供文化思辨與自我檢視參考，<b>不構成任何投資建議、獲利保證或買賣依據</b>；請自行評估財務風險並諮詢合格專業人士。</div>';
   }
-  function buildSharedLegendHtml() {
-    return '<h4>計算與判讀說明</h4>' +
-      '<p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
-      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」，內文同步列原始碼段（例：3008→38）以利核對。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
+  function buildSharedLegendHtml(sampleHidden) {
+    var hiddenExample = sampleHidden && sampleHidden.raw && sampleHidden.raw !== sampleHidden.pair
+      ? ('（本頁實例：' + esc(sampleHidden.raw + '→' + sampleHidden.pair) + '）')
+      : '（原碼→核心碼，依各頁實際輸入動態標註）';
+    return '<p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
+      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」' + hiddenExample + '。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
       '<b>• 伏位承接：</b>伏位本身不具獨立吉凶，依規則標註「承接前一組非伏位磁場」，代表該特質的延續與觀望期。<br>' +
       '<b>• 立春年界：</b>流年干支以西元年份簡略對照；傳統年界以立春（約國曆 2/4）為準，非 1/1。</p>';
   }
@@ -1438,7 +1443,7 @@ body {
         var bestLv = Math.min.apply(null, pItems.map(function (it) { return it.level; }));
         var allLvSame = pItems.every(function (it) { return it.level === bestLv; });
         var pairList = pItems.map(function (it) {
-          return (it.raw !== it.pair ? it.raw + '→' + it.pair : it.pair) + (it.boost ? '含5強化' : '') + (it.hidden ? '含0隱性' : '');
+          return (it.raw !== it.pair ? it.raw + '→' + it.pair : it.pair) + (it.boost ? '（含 5 強化）' : '') + (it.hidden ? '（含 0 隱性）' : '');
         }).join('、');
         var lvNote = allLvSame ? ('皆' + bestLv + '級') : ('最強' + bestLv + '級');
         filled.push(st + '×' + pItems.length + '（' + pairList + '・' + lvNote + '，' + (bestLv <= 2 ? '有力補強' : '溫和補強') + '）');
@@ -1476,7 +1481,7 @@ body {
     var html = '<section class="card reveal" id="compCard"><h3 class="energy-title">與本人命盤互補評析（生日 × 手機）</h3>' + inputRow +
       '<p class="tl-desc" style="margin-bottom:8px"><b>總評：</b>' + esc(comp.summary) + '</p>' +
       '<div class="reading-list grid2">' +
-        '<div class="r-block"><h4>本命未顯現／待補強（對照 ' + esc(comp.birthPretty) + ' 報告）</h4><p>' + esc(comp.filled.length ? comp.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
+        '<div class="r-block"><h4>本命未顯現／待補強（對照 ' + esc(comp.birthPretty) + ' 報告・版本 ' + APP_VERSION + '）</h4><p>' + esc(comp.filled.length ? comp.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
         '<div class="r-block cinn"><h4>強挑戰星疊加提醒</h4><p>' + esc(comp.overlapBad.length ? comp.overlapBad.join('；') : '未出現高強度挑戰星重複疊加，風險相對溫和。') + '</p></div>' +
       '</div>' +
       (comp.overlapGood.length ? '<div class="weight-note">適配亮點：' + esc(comp.overlapGood.join('、')) + '</div>' : '') +
@@ -1686,8 +1691,9 @@ body {
       '</section>';
     }
 
+    var sampleHidden = (an.validPairs || []).find(function (it) { return it.zeroCnt >= 2; }) || (an.validPairs || []).find(function (it) { return it.hidden; }) || null;
     var DISCLAIMER_NUM = '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
-    rightHtml += '<section class="card reveal"><div class="r-block" style="margin-top:0;font-size:11.6px;line-height:1.58">' + buildSharedLegendHtml() + '</div></section>' +
+    rightHtml += '<section class="card reveal"><h3 class="energy-title">計算與判讀說明</h3><div class="r-block" style="margin-top:0;font-size:11.6px;line-height:1.58">' + buildSharedLegendHtml(sampleHidden) + '</div></section>' +
       '<p class="disclaimer-line" style="margin:6px 0 2px;font-size:11.6px;color:var(--muted);line-height:1.5;text-align:center">' + DISCLAIMER_NUM + '</p>' +
       '<div class="btn-row-3 reveal">' +
       '<button type="button" class="btn-outline" id="btnCopy">一鍵複製</button>' +
@@ -1954,7 +1960,10 @@ body {
   function buildDynamicAdvice(res, cat, subCat, struct, qText, timeScale) {
     var investFlag = isInvestTopic(cat, subCat, qText);
     var effectiveCat = investFlag && cat === '事業' ? '財運' : cat;
-    var effectiveSub = (investFlag && /求職|轉職|升遷/.test(subCat || '')) ? '投資風險檢視' : (subCat || '');
+    var isDayQ = /今日|今天|當日|明天|當沖|盤中/.test(qText || '');
+    var effectiveSub = (investFlag && (/求職|轉職|升遷/.test(subCat || '') || (isDayQ && /長期/.test(subCat || ''))))
+      ? (isDayQ ? '當日風險檢視' : '投資風險檢視')
+      : (subCat || '');
     var baseAttr = classifyHexAttr(res.baseHex);
     var chAttr = classifyHexAttr(res.chHex);
     var yaoDir = classifyYaoDir(res.yaoObj.ci);
@@ -2039,7 +2048,7 @@ body {
       : /今年|明年|年度|長期|一年/.test(qText || '') ? 'year'
       : '';
     var scaleMap = {
-      'day': '當日（短時波動觀察，不宜追高殺低）',
+      'day': investFlag ? '短線／當日（象意週期非即時盤勢，僅作紀律參考）' : '當日（短時節奏觀察，宜穩步應對）',
       'short': '短線（1–3 週觀察端倪）',
       'mid': '中期（1–3 個月推移）',
       'year': '年度（6–12 個月格局收斂）'
@@ -2118,13 +2127,22 @@ body {
     var yaoDir = classifyYaoDir(res.yaoObj.ci);
     var yaoCi = res.yaoObj.ci || '';
     var tags = [];
-    if (/爭|訟|口|言不信|咎/.test(yaoCi) || baseAttr === '僵局') tags.push('溝通摩擦');
-    if (/變|動|震|革|旅/.test(res.baseHex.name + res.chHex.name) || baseAttr === '變動' || chAttr === '轉型') tags.push('條件變動');
-    if (/需|待|潛|緩|遲|尾/.test(yaoCi + res.baseHex.name) || baseAttr === '蓄勢' || baseAttr === '沉澱') tags.push('延後確認');
-    if (/決|夬|成|定|既濟|元吉|終吉/.test(yaoCi + res.chHex.name) || yaoDir === '順勢推進') tags.push('拍板定案');
-    if (/止|節|慎|戒|剝|困|厲|凶/.test(yaoCi + res.baseHex.name) || yaoDir === '警示煞車') tags.push('止損收斂');
-    if (/同人|比|泰|咸|益|和/.test(res.baseHex.name + res.chHex.name) || chAttr === '和合') tags.push('協調促成');
-    if (!tags.length) tags.push(chAttr === '守成' ? '穩步核對' : '條件變動');
+    if (domain === 'invest') {
+      if (/變|動|震|革|旅/.test(res.baseHex.name + res.chHex.name) || baseAttr === '變動' || chAttr === '轉型') tags.push('盤勢波動');
+      if (/決|夬|成|定|既濟|元吉|終吉/.test(yaoCi + res.chHex.name) || yaoDir === '順勢推進') tags.push('價量確認');
+      if (/止|節|慎|戒|剝|困|厲|凶/.test(yaoCi + res.baseHex.name) || yaoDir === '警示煞車') tags.push('風險收斂');
+      if (/需|待|潛|緩|遲|尾/.test(yaoCi + res.baseHex.name) || baseAttr === '蓄勢' || baseAttr === '沉澱') tags.push('籌碼觀察');
+      if (/爭|訟|口|言不信|明/.test(yaoCi) || baseAttr === '僵局') tags.push('消息發酵');
+      if (!tags.length) tags.push('盤勢波動');
+    } else {
+      if (/爭|訟|口|言不信|咎/.test(yaoCi) || baseAttr === '僵局') tags.push('溝通摩擦');
+      if (/變|動|震|革|旅/.test(res.baseHex.name + res.chHex.name) || baseAttr === '變動' || chAttr === '轉型') tags.push('條件變動');
+      if (/需|待|潛|緩|遲|尾/.test(yaoCi + res.baseHex.name) || baseAttr === '蓄勢' || baseAttr === '沉澱') tags.push('延後確認');
+      if (/決|夬|成|定|既濟|元吉|終吉/.test(yaoCi + res.chHex.name) || yaoDir === '順勢推進') tags.push('拍板定案');
+      if (/止|節|慎|戒|剝|困|厲|凶/.test(yaoCi + res.baseHex.name) || yaoDir === '警示煞車') tags.push('止損收斂');
+      if (/同人|比|泰|咸|益|和/.test(res.baseHex.name + res.chHex.name) || chAttr === '和合') tags.push('協調促成');
+      if (!tags.length) tags.push(chAttr === '守成' ? '穩步核對' : '條件變動');
+    }
     tags = tags.filter(function (v, idx, arr) { return arr.indexOf(v) === idx; }).slice(0, 3);
 
     var domainMap = {
@@ -2323,7 +2341,7 @@ body {
   }
   function triggerPrint(title) {
     document.getElementById('printHeadTitle').textContent = title;
-    document.getElementById('printHeadDate').textContent = '查詢日期：' + todayLabel() + '｜數字易經・生命密碼';
+    document.getElementById('printHeadDate').textContent = '查詢日期：' + todayLabel() + '｜數字易經・生命密碼 ' + APP_VERSION;
     toast('請於列印視窗選擇「另存為 PDF」');
     setTimeout(function () { window.print(); }, 250);
   }
@@ -2383,9 +2401,9 @@ body {
       '@media(max-width:600px){.rg,.eg,.hc,.sg,.str,.ts{grid-template-columns:1fr}}' +
       '@page{size:A4 portrait;margin:10mm;@bottom-right{content:"第 " counter(page) " / " counter(pages) " 頁";font-size:8.5pt;color:#6c6356}}' +
       '@media print{body{background:#fff;padding:0;line-height:1.52}.wrap{max-width:100%;gap:7px}.pb{display:none}.card{background:#fff;box-shadow:none;padding:10px 13px;margin:0;break-inside:avoid;page-break-inside:avoid}.tl{gap:6px}.ti{padding:6px 9px}.cb{padding:5px 8px;margin-top:4px;font-size:11.5px}.rb{padding:8px 10px}.rg{gap:7px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
-    return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+    return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="app-version" content="' + APP_VERSION + '">' +
       '<title>' + esc(pageTitle) + '</title><style>' + css + '</style></head><body>' +
-      '<div class="wrap"><div class="hd"><div class="hl">' + buildLogoSvg() + '<div><h1>' + esc(pageTitle) + '</h1><p>' + esc(subtitle) + '</p></div></div>' +
+      '<div class="wrap"><div class="hd"><div class="hl">' + buildLogoSvg() + '<div><h1>' + esc(pageTitle) + ' <span style="font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#e4d4b4;color:#4f3d1d;vertical-align:middle;font-family:sans-serif">' + APP_VERSION + '</span></h1><p>' + esc(subtitle) + '</p></div></div>' +
       '<button type="button" class="pb" onclick="window.print()">列印／存 PDF</button></div>' +
       bodyHtml +
       '<p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0">' + esc(footerTxt) + '<br>版本：數字易經 ' + APP_VERSION + '｜產生時間：' + todayLabel() + ' ' + stampYmdHm().slice(9,11) + ':' + stampYmdHm().slice(11,13) + '</p></div></body></html>';
@@ -2444,7 +2462,7 @@ body {
       body += '<div class="card"><h3>與本人命盤互補評析（生日 × 手機）</h3>' +
         '<p class="rn">比對生日：' + esc(cd.birthPretty) + '</p>' +
         '<p style="margin:0 0 8px;font-size:12.8px"><b>總評：</b>' + esc(cd.summary) + '</p>' +
-        '<div class="rg"><div class="rb"><h4>本命未顯現／待補強（對照 ' + esc(cd.birthPretty) + ' 報告）</h4><p>' + esc(cd.filled.length ? cd.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
+        '<div class="rg"><div class="rb"><h4>本命未顯現／待補強（對照 ' + esc(cd.birthPretty) + ' 報告・版本 ' + APP_VERSION + '）</h4><p>' + esc(cd.filled.length ? cd.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
         '<div class="rb c"><h4>強挑戰星疊加提醒</h4><p>' + esc(cd.overlapBad.length ? cd.overlapBad.join('；') : '未出現高強度挑戰星重複疊加。') + '</p></div></div>' +
         (cd.overlapGood.length ? '<div class="wn">適配亮點：' + esc(cd.overlapGood.join('、')) + '</div>' : '') + '</div>';
     }
@@ -2462,8 +2480,9 @@ body {
       }).join('');
       body += '<div class="card"><h3>未來流年運勢</h3><p style="margin:0 0 8px;font-size:11.5px;color:#6c6356">' + esc(c.tlMetaNote || '※ 干支以西元年份簡略對照，傳統年界以立春（約 2/4）為準。') + '</p><div class="tl">' + tl + '</div></div>';
     }
-    body += '<div class="card"><h3>計算與判讀說明</h3><div class="rb">' + buildSharedLegendHtml() + '</div></div>';
-    var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + stampYmdHm() + '.html';
+    var expHidden = (c.an.validPairs || []).find(function (it) { return it.zeroCnt >= 2; }) || (c.an.validPairs || []).find(function (it) { return it.hidden; }) || null;
+    body += '<div class="card"><h3>計算與判讀說明</h3><div class="rb">' + buildSharedLegendHtml(expHidden) + '</div></div>';
+    var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + APP_VERSION + '_' + stampYmdHm() + '.html';
     var footTxt = (c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜' : '數字易經・生命密碼 離線報告｜') + '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, footTxt));
   }
@@ -2499,7 +2518,7 @@ body {
       '<div class="rb"><h4>【' + esc(catFull) + '】專屬行動建議</h4>' + stepsHtml + '</div></div>' + (x.investFlag ? investWarnHtml(true) : '') + '</div>' +
       (x.evData ? buildEventBlockHtml(x.evData, true) : '') +
       (note ? '<div class="card"><h3>事後驗證筆記</h3><p style="margin:0;font-size:13.2px">' + esc(note) + '</p></div>' : '');
-    var fname = '心易問卦_' + r.baseHex.name + '_' + x.dateCompact + '.html';
+    var fname = '心易問卦_' + r.baseHex.name + '_' + APP_VERSION + '_' + x.dateCompact + '.html';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, '心易・數字問卦 離線報告｜僅供文化探索與自我覺察參考' + (x.investFlag ? '，不構成任何投資建議' : '')));
   }
 
