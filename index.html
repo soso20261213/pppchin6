@@ -1335,7 +1335,7 @@ body {
     tab: 'birth', phoneRule: 'skip0', cat: '事業', subCat: '', timeScale: 'auto', mmdd: '0110',
     lastCopy: '', lastIchingCopy: '', lastNumCtx: null, lastIchingCtx: null, customYears: []
   };
-  var APP_VERSION = 'v19';
+  var APP_VERSION = 'v20';
   var INVEST_RE = /(股市|股票|台股|美股|ETF|基金|投資|期貨|當沖|加密貨幣|比特幣|虛擬幣|買賣|進場|出場|持股|虧損|賺賠|融資|券商)/i;
   function isInvestTopic(cat, subCat, qText) {
     return INVEST_RE.test((subCat || '') + ' ' + (qText || '')) || (cat === '財運' && /投資|買|賣|股/.test((subCat || '') + ' ' + (qText || '')));
@@ -2106,6 +2106,82 @@ body {
     });
   }
 
+  function buildEventAnalysis(res, cat, subCat, qText, dyn) {
+    var txt = (subCat || '') + ' ' + (qText || '');
+    var domain = dyn.investFlag ? 'invest'
+      : /求職|轉職|面試|offer|離職|履歷|跳槽|轉調/i.test(txt) ? 'job'
+      : (cat === '感情' || cat === '人際') ? 'rel'
+      : (cat === '學業' || /考試|論文|升學|證照|研究/.test(txt)) ? 'study'
+      : 'general';
+    var baseAttr = classifyHexAttr(res.baseHex);
+    var chAttr = classifyHexAttr(res.chHex);
+    var yaoDir = classifyYaoDir(res.yaoObj.ci);
+    var yaoCi = res.yaoObj.ci || '';
+    var tags = [];
+    if (/爭|訟|口|言不信|咎/.test(yaoCi) || baseAttr === '僵局') tags.push('溝通摩擦');
+    if (/變|動|震|革|旅/.test(res.baseHex.name + res.chHex.name) || baseAttr === '變動' || chAttr === '轉型') tags.push('條件變動');
+    if (/需|待|潛|緩|遲|尾/.test(yaoCi + res.baseHex.name) || baseAttr === '蓄勢' || baseAttr === '沉澱') tags.push('延後確認');
+    if (/決|夬|成|定|既濟|元吉|終吉/.test(yaoCi + res.chHex.name) || yaoDir === '順勢推進') tags.push('拍板定案');
+    if (/止|節|慎|戒|剝|困|厲|凶/.test(yaoCi + res.baseHex.name) || yaoDir === '警示煞車') tags.push('止損收斂');
+    if (/同人|比|泰|咸|益|和/.test(res.baseHex.name + res.chHex.name) || chAttr === '和合') tags.push('協調促成');
+    if (!tags.length) tags.push(chAttr === '守成' ? '穩步核對' : '條件變動');
+    tags = tags.filter(function (v, idx, arr) { return arr.indexOf(v) === idx; }).slice(0, 3);
+
+    var domainMap = {
+      invest: {
+        label: '股市／投資情境',
+        now: '盤勢消息面與情緒波動較明顯，留意假突破或追價慣性。',
+        turn: '關鍵觀察點落在「' + res.yaoObj.label + '」對應的' + (yaoDir === '警示煞車' ? '量能背離或籌碼鬆動處，先看防守價與停損紀律' : yaoDir === '順勢推進' ? '量價配合或條件確認時，留意分批停利與部位控管' : '區間震盪與消息消化期，等待明確訊號再評估') + '。',
+        end: '依「' + res.chHex.name + '」走向，容易收斂為部位調整、獲利了結或觀望等待下一段節奏。'
+      },
+      job: {
+        label: '求職／轉職情境',
+        now: '目前處於評估履歷、崗位需求與條件盤點期，資訊仍在拼湊中。',
+        turn: '「' + res.yaoObj.label + '」易對應到' + (yaoDir === '警示煞車' ? '面試回饋不如預期、薪資條件落差或報到時程拉長，先保留備選選項' : yaoDir === '順勢推進' ? '二面／用人主管拍板、Offer 條件明朗化，留意書面細節確認' : '條件來回溝通、等待核薪或交接期安排') + '。',
+        end: '走向「' + res.chHex.name + '」時，較易落定為確認去留、完成交接或重新校準目標職務。'
+      },
+      rel: {
+        label: '感情／人際情境',
+        now: '互動重心在於彼此期待與界線是否一致，表面平靜下可能藏有未說開的感受。',
+        turn: '「' + res.yaoObj.label + '」易觸發' + (yaoDir === '警示煞車' ? '訊息誤解、舊議題重提或立場拉扯，宜降溫後再談重點' : yaoDir === '順勢推進' ? '誠實對話、共同約定落地或第三人正向牽線' : '回覆節奏變慢、彼此觀望或需要空間消化') + '。',
+        end: '朝「' + res.chHex.name + '」發展，傾向重新劃定相處邊界或建立更穩定的互動默契。'
+      },
+      study: {
+        label: '學業／進修情境',
+        now: '目前重點在於進度盤點與基礎紮根，容易同時面對多項任務分散注意力。',
+        turn: '「' + res.yaoObj.label + '」可能反映' + (yaoDir === '警示煞車' ? '複習盲點浮現、模擬成績波動或審查要求調整，宜回歸核心章節' : yaoDir === '順勢推進' ? '理解打通、指導回饋正面或階段性成果過關' : '進度卡關需要重排讀書計畫或延後檢核點') + '。',
+        end: '落到「' + res.chHex.name + '」時，多半會進入成果檢驗、定稿收尾或下階段規劃。'
+      },
+      general: {
+        label: '一般／事業推進情境',
+        now: '目前處於資源、權責與時程的初步磨合期，宜先確認關鍵條件。',
+        turn: '「' + res.yaoObj.label + '」易出現' + (yaoDir === '警示煞車' ? '臨時改需求、溝通摩擦或進度卡關，先核對憑證與退路' : yaoDir === '順勢推進' ? '關鍵對象點頭、分工落定或階段目標拍板' : '延後確認、資料往返補件或小幅修正方案') + '。',
+        end: '依「' + res.chHex.name + '」收斂，重點在於將變化轉化為清楚的規則與後續節奏。'
+      }
+    };
+    var d = domainMap[domain];
+    return { domainLabel: d.label, tags: tags, now: d.now, turn: d.turn, end: d.end, timing: dyn.timing };
+  }
+
+  function buildEventBlockHtml(ev, isExport) {
+    var tagPills = ev.tags.map(function (t) {
+      return isExport
+        ? '<span class="gp good" style="margin-right:4px">' + esc(t) + '</span>'
+        : '<span class="gloss-pill good">' + esc(t) + '</span>';
+    }).join('');
+    var inner = '<div style="margin:6px 0 4px">' + tagPills + '</div>' +
+      '<p style="margin:0;font-size:12.3px;line-height:1.58">' +
+        '<b>• 起步態勢（本卦）：</b>' + esc(ev.now) + '<br>' +
+        '<b>• 關鍵節點（變爻）：</b>' + esc(ev.turn) + '<br>' +
+        '<b>• 收斂走向（之卦）：</b>' + esc(ev.end) + '<br>' +
+        '<b>• 對應應期：</b>' + esc(ev.timing) +
+      '</p>' +
+      '<p style="margin:6px 0 0;font-size:11px;color:#6c6356">※ 事件推演屬象意聯想與情境模擬，非必然發生的事實。</p>';
+    return isExport
+      ? '<div class="card"><h3>事件拆解／應期觀察（' + esc(ev.domainLabel) + '）</h3><div class="rb">' + inner + '</div></div>'
+      : '<details class="r-block" style="margin-top:10px;padding:9px 12px" open><summary style="cursor:pointer;font-weight:800;font-size:13.2px;color:var(--ink-deep);list-style-position:inside">事件拆解／應期觀察（' + esc(ev.domainLabel) + '・可收合）</summary>' + inner + '</details>';
+  }
+
   function renderIchingResult(res, cat, qText, saveRecord) {
     var btU = TRIGRAMS[res.upperNum], btL = TRIGRAMS[res.lowerNum];
     var ctU = TRIGRAMS[res.chUpperNum], ctL = TRIGRAMS[res.chLowerNum];
@@ -2115,6 +2191,7 @@ body {
     var glossHits = extractYaoGloss(res.yaoObj.ci);
     var daxiangTip = extractDaxiangTip(res.baseHex.daxiang, res.baseHex.name);
     var dyn = buildDynamicAdvice(res, cat, subCat, struct, qText, state.timeScale || 'auto');
+    var evData = buildEventAnalysis(res, dyn.effectiveCat, dyn.effectiveSub, qText, dyn);
     var displayCat = dyn.effectiveCat + (dyn.effectiveSub ? '・' + dyn.effectiveSub : '');
     var yingPartnerIdx = res.moving <= 3 ? (res.moving + 2) : (res.moving - 4);
     var yingPartnerLabel = (window.HEX_YAOS && window.HEX_YAOS[res.upperNum + '-' + res.lowerNum] && window.HEX_YAOS[res.upperNum + '-' + res.lowerNum][yingPartnerIdx]) ? window.HEX_YAOS[res.upperNum + '-' + res.lowerNum][yingPartnerIdx].label : '';
@@ -2175,6 +2252,7 @@ body {
         '<div class="r-block"><h4>發展趨勢（之卦・' + res.chHex.name + '）</h4><p>' + esc(res.chHex.meaning) + '</p></div>' +
         '<div class="r-block gold"><h4>【' + esc(displayCat) + '】專屬行動建議</h4>' + stepsHtml + '</div>' +
       '</div>' +
+      buildEventBlockHtml(evData, false) +
       (dyn.investFlag ? investWarnHtml(false) : '') +
       '<div class="btn-row-3" style="margin-top:12px">' +
         '<button type="button" class="btn-outline" id="btnIchingCopy">一鍵複製</button>' +
@@ -2191,7 +2269,7 @@ body {
     state.lastIchingCtx = {
       res: res, cat: dyn.effectiveCat, subCat: dyn.effectiveSub, qText: qText, movLbl: movLbl, mathHtml: mathHtml,
       struct: struct, structHtml: structHtml, glossHtml: glossHtml, daxiangTip: daxiangTip, yaoMeaningFull: yaoMeaningFull, dyn: dyn,
-      dateCompact: dateCompact, dateSlash: dateSlash, investFlag: dyn.investFlag
+      evData: evData, dateCompact: dateCompact, dateSlash: dateSlash, investFlag: dyn.investFlag
     };
     state.lastIchingCopy = [
       '【心易問卦】' + cat + (subCat ? '・' + subCat : '') + (qText ? '｜' + qText : ''),
@@ -2419,6 +2497,7 @@ body {
       '<div class="rb c"><h4>字義與典故白話（' + x.movLbl + '・為主）</h4><p>' + esc(x.yaoMeaningFull || r.yaoObj.meaning) + '</p></div>' +
       '<div class="rb"><h4>發展趨勢（之卦・' + r.chHex.name + '）</h4><p>' + esc(r.chHex.meaning) + '</p></div>' +
       '<div class="rb"><h4>【' + esc(catFull) + '】專屬行動建議</h4>' + stepsHtml + '</div></div>' + (x.investFlag ? investWarnHtml(true) : '') + '</div>' +
+      (x.evData ? buildEventBlockHtml(x.evData, true) : '') +
       (note ? '<div class="card"><h3>事後驗證筆記</h3><p style="margin:0;font-size:13.2px">' + esc(note) + '</p></div>' : '');
     var fname = '心易問卦_' + r.baseHex.name + '_' + x.dateCompact + '.html';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, '心易・數字問卦 離線報告｜僅供文化探索與自我覺察參考' + (x.investFlag ? '，不構成任何投資建議' : '')));
