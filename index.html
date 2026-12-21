@@ -596,6 +596,13 @@ body {
           <button type="button" class="cat-chip" data-cat="綜合抉擇">綜合抉擇</button>
         </div>
         <div class="sub-chips" id="subCatChips" role="group" aria-label="子情境（選填）"></div>
+        <div class="sub-chips" id="timeScaleChips" role="group" aria-label="時間尺度" style="margin-top:6px">
+          <button type="button" class="sub-chip active" data-tscale="auto">時尺：自動</button>
+          <button type="button" class="sub-chip" data-tscale="day">當日</button>
+          <button type="button" class="sub-chip" data-tscale="short">短線</button>
+          <button type="button" class="sub-chip" data-tscale="mid">中期</button>
+          <button type="button" class="sub-chip" data-tscale="year">年度</button>
+        </div>
 
         <textarea class="text-area" id="ichingQ" placeholder="請寫下心中想問的具體問題（例：未來三個月是否適合主動提出轉調或合作？）"></textarea>
 
@@ -1325,9 +1332,26 @@ body {
 
   // === State & Tabs ===
   var state = {
-    tab: 'birth', phoneRule: 'skip0', cat: '事業', mmdd: '0110',
+    tab: 'birth', phoneRule: 'skip0', cat: '事業', subCat: '', timeScale: 'auto', mmdd: '0110',
     lastCopy: '', lastIchingCopy: '', lastNumCtx: null, lastIchingCtx: null, customYears: []
   };
+  var APP_VERSION = 'v19';
+  var INVEST_RE = /(股市|股票|台股|美股|ETF|基金|投資|期貨|當沖|加密貨幣|比特幣|虛擬幣|買賣|進場|出場|持股|虧損|賺賠|融資|券商)/i;
+  function isInvestTopic(cat, subCat, qText) {
+    return INVEST_RE.test((subCat || '') + ' ' + (qText || '')) || (cat === '財運' && /投資|買|賣|股/.test((subCat || '') + ' ' + (qText || '')));
+  }
+  function investWarnHtml(isExport) {
+    return isExport
+      ? '<div class="wn" style="border-left:3px solid #a63d33;color:#7a2e25;background:#f6e7e3;margin-top:8px"><b>※ 投資風險警語：</b>本解析僅供文化思辨與自我檢視參考，<b>不構成任何投資建議、獲利保證或買賣依據</b>；請自行評估財務風險並諮詢合格專業人士。</div>'
+      : '<div class="r-block cinn" style="margin-top:8px;font-size:11.6px;padding:7px 10px"><b>※ 投資風險警語：</b>本解析僅供文化思辨與自我檢視參考，<b>不構成任何投資建議、獲利保證或買賣依據</b>；請自行評估財務風險並諮詢合格專業人士。</div>';
+  }
+  function buildSharedLegendHtml() {
+    return '<h4>計算與判讀說明</h4>' +
+      '<p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
+      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」，內文同步列原始碼段（例：3008→38）以利核對。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
+      '<b>• 伏位承接：</b>伏位本身不具獨立吉凶，依規則標註「承接前一組非伏位磁場」，代表該特質的延續與觀望期。<br>' +
+      '<b>• 立春年界：</b>流年干支以西元年份簡略對照；傳統年界以立春（約國曆 2/4）為準，非 1/1。</p>';
+  }
 
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -1662,13 +1686,8 @@ body {
       '</section>';
     }
 
-    var LEGEND_HTML = '<div class="r-block" style="margin-top:8px;font-size:11.6px;line-height:1.58"><h4>計算與判讀說明</h4>' +
-      '<p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
-      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」，內文同步列原始碼段（例：3008→38）以利核對。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
-      '<b>• 伏位承接：</b>伏位本身不具獨立吉凶，依規則標註「承接前一組非伏位磁場」，代表該特質的延續與觀望期。<br>' +
-      '<b>• 立春年界：</b>流年干支以西元年份簡略對照；傳統年界以立春（約國曆 2/4）為準，非 1/1。</p></div>';
     var DISCLAIMER_NUM = '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
-    rightHtml += '<section class="card reveal">' + LEGEND_HTML + '</section>' +
+    rightHtml += '<section class="card reveal"><div class="r-block" style="margin-top:0;font-size:11.6px;line-height:1.58">' + buildSharedLegendHtml() + '</div></section>' +
       '<p class="disclaimer-line" style="margin:6px 0 2px;font-size:11.6px;color:var(--muted);line-height:1.5;text-align:center">' + DISCLAIMER_NUM + '</p>' +
       '<div class="btn-row-3 reveal">' +
       '<button type="button" class="btn-outline" id="btnCopy">一鍵複製</button>' +
@@ -1791,8 +1810,15 @@ body {
   document.querySelectorAll('.cat-chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       state.cat = chip.getAttribute('data-cat');
+      state.subCat = '';
       document.querySelectorAll('.cat-chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
       renderSubCats();
+    });
+  });
+  document.querySelectorAll('#timeScaleChips [data-tscale]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.timeScale = btn.getAttribute('data-tscale') || 'auto';
+      document.querySelectorAll('#timeScaleChips [data-tscale]').forEach(function (b) { b.classList.toggle('active', b === btn); });
     });
   });
   renderSubCats();
@@ -1925,28 +1951,32 @@ body {
     return '審慎守成';
   }
 
-  function buildDynamicAdvice(res, cat, subCat, struct) {
+  function buildDynamicAdvice(res, cat, subCat, struct, qText, timeScale) {
+    var investFlag = isInvestTopic(cat, subCat, qText);
+    var effectiveCat = investFlag && cat === '事業' ? '財運' : cat;
+    var effectiveSub = (investFlag && /求職|轉職|升遷/.test(subCat || '')) ? '投資風險檢視' : (subCat || '');
     var baseAttr = classifyHexAttr(res.baseHex);
     var chAttr = classifyHexAttr(res.chHex);
     var yaoDir = classifyYaoDir(res.yaoObj.ci);
-    var subLbl = subCat ? ('・' + subCat) : '';
+    var subLbl = effectiveSub ? ('・' + effectiveSub) : '';
     var movPos = res.moving;
     var posTxt = movPos === 1 ? '起步階段' : movPos === 2 ? '內在核心期' : movPos === 3 ? '內外過渡關卡' : movPos === 4 ? '貼近決策核心' : movPos === 5 ? '主導定局位' : '收尾轉折點';
     var turnVerb = res.isYangToYin ? '陽變陰（剛勁收斂、化硬為柔）' : '陰變陽（柔順轉強、蓄勢轉動）';
+    var topicTag = effectiveCat + subLbl;
 
     var steps = [];
     // Step 1: 依本卦精準屬性
     var attrSteps = {
-      '復歸': '把握初轉生機：本卦「' + res.baseHex.name + '」屬復歸轉機期，在【' + cat + subLbl + '】上宜先確認回溫訊號、從小步正向習慣起步。',
-      '蓄勢': '先蓄積再出擊：本卦「' + res.baseHex.name + '」重在蓄勢，【' + cat + subLbl + '】宜趁等待期間補足資源與條件。',
-      '沉澱': '放慢節奏看清全貌：本卦「' + res.baseHex.name + '」宜沉澱，【' + cat + subLbl + '】先留白觀察、少急著表態定案。',
-      '變動': '在震盪中穩住核心：本卦「' + res.baseHex.name + '」帶變動訊號，【' + cat + subLbl + '】先穩住自身節奏與緊急備案。',
-      '消耗': '先幫自己減壓盤點：本卦「' + res.baseHex.name + '」屬消耗期，在【' + cat + subLbl + '】上先止漏並保護體力與資源。',
-      '僵局': '停止正面硬碰：本卦「' + res.baseHex.name + '」偏僵局，在【' + cat + subLbl + '】上宜換角度或尋求客觀第三方緩衝。',
-      '守成': '守住既有基本盤：本卦「' + res.baseHex.name + '」重在守成，【' + cat + subLbl + '】宜先做維護檢核而非大幅擴張。',
-      '開創': '趁勢設定清晰目標：本卦「' + res.baseHex.name + '」動能充沛，【' + cat + subLbl + '】適合主動推進並定期檢視節度。',
-      '轉型': '分階段汰舊更新：本卦「' + res.baseHex.name + '」帶轉型訊號，【' + cat + subLbl + '】先完成關鍵溝通再切換作法。',
-      '和合': '以真誠凝聚共識：本卦「' + res.baseHex.name + '」利於和合，【' + cat + subLbl + '】宜透過坦誠互動深化信任。'
+      '復歸': '把握初轉生機：本卦「' + res.baseHex.name + '」屬復歸轉機期，在【' + topicTag + '】上宜先確認回溫訊號、從小步正向習慣起步。',
+      '蓄勢': '先蓄積再出擊：本卦「' + res.baseHex.name + '」重在蓄勢，【' + topicTag + '】宜趁等待期間補足資源與條件。',
+      '沉澱': '放慢節奏看清全貌：本卦「' + res.baseHex.name + '」宜沉澱，【' + topicTag + '】先留白觀察、少急著表態定案。',
+      '變動': '在震盪中穩住核心：本卦「' + res.baseHex.name + '」帶變動訊號，【' + topicTag + '】先穩住自身節奏與緊急備案。',
+      '消耗': '先幫自己減壓盤點：本卦「' + res.baseHex.name + '」屬消耗期，在【' + topicTag + '】上先止漏並保護體力與資源。',
+      '僵局': '停止正面硬碰：本卦「' + res.baseHex.name + '」偏僵局，在【' + topicTag + '】上宜換角度或尋求客觀第三方緩衝。',
+      '守成': '守住既有基本盤：本卦「' + res.baseHex.name + '」重在守成，【' + topicTag + '】宜先做維護檢核而非大幅擴張。',
+      '開創': '趁勢設定清晰目標：本卦「' + res.baseHex.name + '」動能充沛，【' + topicTag + '】適合主動推進並定期檢視節度。',
+      '轉型': '分階段汰舊更新：本卦「' + res.baseHex.name + '」帶轉型訊號，【' + topicTag + '】先完成關鍵溝通再切換作法。',
+      '和合': '以真誠凝聚共識：本卦「' + res.baseHex.name + '」利於和合，【' + topicTag + '】宜透過坦誠互動深化信任。'
     };
     steps.push(attrSteps[baseAttr] || attrSteps['轉型']);
 
@@ -1964,10 +1994,11 @@ body {
     else if (/厲|艱|困|險/.test(yaoCi)) yaoKeyword = '高壓硬闖／忽略撤退條件';
     else if (/節|慎|戒|敬/.test(yaoCi)) yaoKeyword = '界線模糊／執行鬆動';
 
-    if (/濡其首|不知節/.test(yaoCi)) steps.push(res.yaoObj.label + '警示「不知節／濡其首」：在「' + (subCat || cat) + '」最後一哩路切忌提前鬆懈或過早慶功，務必逐項核對收尾與界線。');
-    else if (yaoDir === '警示煞車') steps.push(res.yaoObj.label + '（' + res.baseHex.name + '）呈警示訊號：針對「' + (subCat || cat) + '」' + (yaoKeyword ? '留意「' + yaoKeyword + '」，' : '') + '暫緩重押承諾，先確認邊界、備案與撤退條件。');
-    else if (yaoDir === '順勢推進') steps.push(res.yaoObj.label + '（' + res.baseHex.name + '）順勢有為：把握「' + (subCat || cat) + '」的可控窗口，用具體時程與書面條件落地。');
-    else steps.push(res.yaoObj.label + '（' + res.baseHex.name + '）宜穩步校正：在「' + (subCat || cat) + '」中盯緊「' + (yaoKeyword || posTxt + '節奏') + '」，邊做邊修正。');
+    var subFocus = effectiveSub || effectiveCat;
+    if (/濡其首|不知節/.test(yaoCi)) steps.push(res.yaoObj.label + '警示「不知節／濡其首」：在「' + subFocus + '」最後一哩路切忌提前鬆懈或過早慶功，務必逐項核對收尾與界線。');
+    else if (yaoDir === '警示煞車') steps.push(res.yaoObj.label + '（' + res.baseHex.name + '）呈警示訊號：針對「' + subFocus + '」' + (yaoKeyword ? '留意「' + yaoKeyword + '」，' : '') + '暫緩重押承諾，先確認邊界、備案與撤退條件。');
+    else if (yaoDir === '順勢推進') steps.push(res.yaoObj.label + '（' + res.baseHex.name + '）順勢有為：把握「' + subFocus + '」的可控窗口，用具體時程與書面條件落地。');
+    else steps.push(res.yaoObj.label + '（' + res.baseHex.name + '）宜穩步校正：在「' + subFocus + '」中盯緊「' + (yaoKeyword || posTxt + '節奏') + '」，邊做邊修正。');
 
     // Step 3: 依之卦方向落地
     steps.push('朝「' + res.chHex.name + '（' + chAttr + '）」收斂：' + res.chHex.advice);
@@ -2002,20 +2033,31 @@ body {
         : ('為何由「' + res.baseHex.name + '（' + baseAttr + '）」轉向「' + res.chHex.name + '（' + chAttr + '）」：' + res.yaoObj.label + '位於' + posTxt + '，呈現' + turnVerb + '；當' + (baseReasonMap[baseAttr] || '局勢出現關鍵轉換') + '，順著' + (res.isYangToYin ? '收斂與柔軟' : '積極與補位') + '推進，局勢便會自然落到「' + res.chHex.name + '」的格局。')
     );
 
-    var timing = (movPos <= 2 ? '短期（1–3 週見端倪）' : movPos <= 4 ? '中期（1–3 個月推移）' : '中長期（3–6 個月收斂）');
+    var autoScale = timeScale && timeScale !== 'auto' ? timeScale
+      : /今日|今天|當日|明天|當沖|盤中/.test(qText || '') ? 'day'
+      : /本週|這週|短線|近期|兩週|一個月內/.test(qText || '') ? 'short'
+      : /今年|明年|年度|長期|一年/.test(qText || '') ? 'year'
+      : '';
+    var scaleMap = {
+      'day': '當日（短時波動觀察，不宜追高殺低）',
+      'short': '短線（1–3 週觀察端倪）',
+      'mid': '中期（1–3 個月推移）',
+      'year': '年度（6–12 個月格局收斂）'
+    };
+    var timing = scaleMap[autoScale] || (movPos <= 2 ? '短期（1–3 週見端倪）' : movPos <= 4 ? '中期（1–3 個月推移）' : '中長期（3–6 個月收斂）');
     var posture = yaoDir === '警示煞車' ? '先守後調' : (baseAttr === '開創' || yaoDir === '順勢推進') ? '穩中進攻' : '守成整頓';
     var risk = pairKey === '地雷復→震為雷' ? '隨波逐流或遇變驚慌'
       : yaoKeyword ? yaoKeyword
       : (res.baseHex.name + '・' + res.yaoObj.label + '：節度失守或步調失衡');
 
     var q = /濡其首|不知節/.test(yaoCi)
-      ? '在【' + cat + subLbl + '】看似即將定局之際，我是否因提前鬆懈而放寬了原本該守住的界線？'
+      ? '在【' + topicTag + '】看似即將定局之際，我是否因提前鬆懈而放寬了原本該守住的界線？'
       : /濡其尾/.test(yaoCi)
-      ? '距離完成只剩最後一步，我在【' + cat + subLbl + '】是否忽略了最關鍵的收尾確認？'
+      ? '距離完成只剩最後一步，我在【' + topicTag + '】是否忽略了最關鍵的收尾確認？'
       : /亢龍|有悔/.test(yaoCi)
-      ? '在【' + cat + subLbl + '】上，我是不是已經推進過頭、該適時收手保留餘地了？'
-      : ('在【' + cat + subLbl + '】面對「' + res.baseHex.name + ' ' + res.yaoObj.label + ' → ' + res.chHex.name + '」時，我現在最需要調整的盲點或界線是什麼？');
-    return { steps: steps, causal: causal, timing: timing, posture: posture, risk: risk, q: q };
+      ? '在【' + topicTag + '】上，我是不是已經推進過頭、該適時收手保留餘地了？'
+      : ('在【' + topicTag + '】面對「' + res.baseHex.name + ' ' + res.yaoObj.label + ' → ' + res.chHex.name + '」時，我現在最需要調整的盲點或界線是什麼？');
+    return { steps: steps, causal: causal, timing: timing, posture: posture, risk: risk, q: q, effectiveCat: effectiveCat, effectiveSub: effectiveSub, investFlag: investFlag };
   }
 
   function renderYaoStack(lines, moving, isChanged, struct) {
@@ -2025,8 +2067,8 @@ body {
       var bar = isYang ? '<div class="yao-solid"></div>' : '<div class="yao-broken"></div><div class="yao-broken"></div>';
       var tags = '';
       if (!isChanged && struct) {
-        tags = '<span class="ym-tag' + (struct.posOk[i] ? ' y' : '') + '">' + (struct.posOk[i] ? '當' : '不') + '</span>' +
-          '<span class="ym-tag' + (struct.yingOk[i] ? ' y' : '') + '">' + (struct.yingOk[i] ? '應' : '×') + '</span>';
+        tags = '<span class="ym-tag' + (struct.posOk[i] ? ' y' : '') + '" title="當位判定">' + (struct.posOk[i] ? '當' : '不') + '</span>' +
+          '<span class="ym-tag' + (struct.yingOk[i] ? ' y' : '') + '" title="正應判定" style="margin-left:2px">' + (struct.yingOk[i] ? '應' : '無') + '</span>';
       }
       html += '<div class="yao-row' + (isMov ? ' moving' : '') + '"><span class="yao-num">' + lineNum + '</span><div class="yao-bar-wrap">' + bar + '</div><span class="yao-mark' + (isMov ? ' mov' : '') + '">' + (isMov ? (isChanged ? '變' : '●') : '') + tags + '</span></div>';
     }
@@ -2072,7 +2114,8 @@ body {
     var struct = analyzeHexStructure(res.baseLines);
     var glossHits = extractYaoGloss(res.yaoObj.ci);
     var daxiangTip = extractDaxiangTip(res.baseHex.daxiang, res.baseHex.name);
-    var dyn = buildDynamicAdvice(res, cat, subCat, struct);
+    var dyn = buildDynamicAdvice(res, cat, subCat, struct, qText, state.timeScale || 'auto');
+    var displayCat = dyn.effectiveCat + (dyn.effectiveSub ? '・' + dyn.effectiveSub : '');
     var yingPartnerIdx = res.moving <= 3 ? (res.moving + 2) : (res.moving - 4);
     var yingPartnerLabel = (window.HEX_YAOS && window.HEX_YAOS[res.upperNum + '-' + res.lowerNum] && window.HEX_YAOS[res.upperNum + '-' + res.lowerNum][yingPartnerIdx]) ? window.HEX_YAOS[res.upperNum + '-' + res.lowerNum][yingPartnerIdx].label : '';
     var yingPairName = (res.moving === 1 || res.moving === 4) ? '初四正應' : (res.moving === 2 || res.moving === 5) ? '二五正應' : '三上正應';
@@ -2098,10 +2141,10 @@ body {
         '<div class="struct-box"><div class="st-lbl">錯卦（反面思考）</div><div class="st-name">' + esc(struct.cuo.name) + '</div><div class="st-desc">陰陽全反，換位思辨另一面</div></div>' +
         '<div class="struct-box"><div class="st-lbl">綜卦（對家視角）</div><div class="st-name">' + esc(struct.zong.name) + '</div><div class="st-desc">上下顛倒，因果反觀對側立場</div></div>' +
       '</div>' +
-      '<div class="weight-note">六爻當位：<b>' + struct.okCount + ' / 6 爻當位</b>（標示 當／不）｜正應關係：<b>' + esc(struct.yingTxt) + '</b>（標示 應／×）</div>';
+      '<div class="weight-note">六爻當位：<b>' + struct.okCount + ' / 6 爻當位</b>｜正應關係：<b>' + esc(struct.yingTxt) + '</b><br>※ 圖例：<b>當</b>＝當位（陽 1/3/5・陰 2/4/6）｜<b>不</b>＝不當位｜<b>應</b>＝正應（初四／二五／三上陰陽異）｜<b>無</b>＝無正應</div>';
 
     var leftHtml = '<section class="card reveal">' +
-      '<div class="report-bar" style="margin-bottom:10px"><div class="report-bar-title">【' + esc(cat + (subCat ? '・' + subCat : '')) + '】' + res.baseHex.name + ' → ' + res.chHex.name + '</div>' +
+      '<div class="report-bar" style="margin-bottom:10px"><div class="report-bar-title">【' + esc(displayCat) + '】' + res.baseHex.name + ' → ' + res.chHex.name + '</div>' +
       '<button type="button" class="icon-btn" id="btnIchingCopyTop" aria-label="複製解卦摘要">↗</button></div>' +
       '<div class="math-box">' + mathHtml + '</div>' +
       '<div class="hex-compare">' +
@@ -2130,8 +2173,9 @@ body {
         '<div class="r-block"><h4>當下處境（本卦・' + res.baseHex.name + '）</h4><p>' + esc(res.baseHex.meaning) + '</p></div>' +
         '<div class="r-block cinn"><h4>字義與典故白話（' + movLbl + '・為主）</h4><p>' + esc(yaoMeaningFull) + '</p></div>' +
         '<div class="r-block"><h4>發展趨勢（之卦・' + res.chHex.name + '）</h4><p>' + esc(res.chHex.meaning) + '</p></div>' +
-        '<div class="r-block gold"><h4>【' + esc(cat + (subCat ? '・' + subCat : '')) + '】專屬行動建議</h4>' + stepsHtml + '</div>' +
+        '<div class="r-block gold"><h4>【' + esc(displayCat) + '】專屬行動建議</h4>' + stepsHtml + '</div>' +
       '</div>' +
+      (dyn.investFlag ? investWarnHtml(false) : '') +
       '<div class="btn-row-3" style="margin-top:12px">' +
         '<button type="button" class="btn-outline" id="btnIchingCopy">一鍵複製</button>' +
         '<button type="button" class="btn-outline" id="btnIchingPrint">列印／另存 PDF</button>' +
@@ -2145,9 +2189,9 @@ body {
     var dateSlash = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0');
 
     state.lastIchingCtx = {
-      res: res, cat: cat, subCat: subCat, qText: qText, movLbl: movLbl, mathHtml: mathHtml,
+      res: res, cat: dyn.effectiveCat, subCat: dyn.effectiveSub, qText: qText, movLbl: movLbl, mathHtml: mathHtml,
       struct: struct, structHtml: structHtml, glossHtml: glossHtml, daxiangTip: daxiangTip, yaoMeaningFull: yaoMeaningFull, dyn: dyn,
-      dateCompact: dateCompact, dateSlash: dateSlash
+      dateCompact: dateCompact, dateSlash: dateSlash, investFlag: dyn.investFlag
     };
     state.lastIchingCopy = [
       '【心易問卦】' + cat + (subCat ? '・' + subCat : '') + (qText ? '｜' + qText : ''),
@@ -2222,16 +2266,16 @@ body {
       rects += '<text x="8" y="' + (y + 8) + '" font-size="9" font-weight="700" fill="' + (isMov ? '#a63d33' : '#6c6356') + '" text-anchor="middle">' + lineNum + '</text>';
       if (isMov) rects += '<circle cx="111" cy="' + (y + 4.5) + '" r="3.2" fill="#a63d33"/>';
       if (struct) {
-        var tag = (struct.posOk[i] ? '當' : '不') + (struct.yingOk[i] ? '應' : '×');
-        rects += '<text x="129" y="' + (y + 8) + '" font-size="8.2" font-weight="700" fill="#5a4112" text-anchor="middle">' + tag + '</text>';
+        var tag = (struct.posOk[i] ? '當' : '不') + '·' + (struct.yingOk[i] ? '應' : '無');
+        rects += '<text x="136" y="' + (y + 8) + '" font-size="8" font-weight="700" fill="#5a4112" text-anchor="middle">' + tag + '</text>';
       }
     }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 114" width="160" height="114">' + rects + '</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 114" width="176" height="114">' + rects + '</svg>';
   }
 
   function buildStandaloneHtml(pageTitle, subtitle, bodyHtml, footerTxt) {
     var css =
-      ':root{--muted:#6c6356}*{box-sizing:border-box}body{margin:0;padding:24px 16px 36px;background:#efe8da;color:#2c2620;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}' +
+      ':root{--paper:#efe8da;--card:#faf6ee;--ink:#1e4b40;--ink-deep:#15352d;--gold:#b8914e;--gold-light:#dec48a;--cinnabar:#a63d33;--charcoal:#2c2620;--muted:#6c6356;--line:#ddd2bf}*{box-sizing:border-box}body{margin:0;padding:24px 16px 36px;background:var(--paper);color:var(--charcoal);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}' +
       '.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}' +
       '.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1.5px solid #c8a258;flex-wrap:wrap}' +
       '.hl{display:flex;align-items:center;gap:12px}.hd h1{margin:0;font-family:"Noto Serif TC",serif;font-size:21px;color:#15352d}.hd p{margin:2px 0 0;font-size:12px;color:#6c6356}' +
@@ -2259,14 +2303,14 @@ body {
       '.rb2{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:4px}.rb2.fill{background:#dceae4;color:#15352d}.rb2.dup{background:#f6e1dc;color:#8d4239}' +
       '.wn{font-size:11.2px;color:#6c6356;background:#f4efe5;border-radius:7px;padding:5px 8px;margin-top:6px}' +
       '@media(max-width:600px){.rg,.eg,.hc,.sg,.str,.ts{grid-template-columns:1fr}}' +
-      '@page{size:A4 portrait;margin:10mm}' +
+      '@page{size:A4 portrait;margin:10mm;@bottom-right{content:"第 " counter(page) " / " counter(pages) " 頁";font-size:8.5pt;color:#6c6356}}' +
       '@media print{body{background:#fff;padding:0;line-height:1.52}.wrap{max-width:100%;gap:7px}.pb{display:none}.card{background:#fff;box-shadow:none;padding:10px 13px;margin:0;break-inside:avoid;page-break-inside:avoid}.tl{gap:6px}.ti{padding:6px 9px}.cb{padding:5px 8px;margin-top:4px;font-size:11.5px}.rb{padding:8px 10px}.rg{gap:7px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
     return '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
       '<title>' + esc(pageTitle) + '</title><style>' + css + '</style></head><body>' +
       '<div class="wrap"><div class="hd"><div class="hl">' + buildLogoSvg() + '<div><h1>' + esc(pageTitle) + '</h1><p>' + esc(subtitle) + '</p></div></div>' +
       '<button type="button" class="pb" onclick="window.print()">列印／存 PDF</button></div>' +
       bodyHtml +
-      '<p style="text-align:center;font-size:11.5px;color:#6c6356;margin:4px 0 0">' + esc(footerTxt) + '</p></div></body></html>';
+      '<p style="text-align:center;font-size:11px;color:var(--muted);margin:4px 0 0">' + esc(footerTxt) + '<br>版本：數字易經 ' + APP_VERSION + '｜產生時間：' + todayLabel() + ' ' + stampYmdHm().slice(9,11) + ':' + stampYmdHm().slice(11,13) + '</p></div></body></html>';
   }
 
   var _downloading = false;
@@ -2340,10 +2384,7 @@ body {
       }).join('');
       body += '<div class="card"><h3>未來流年運勢</h3><p style="margin:0 0 8px;font-size:11.5px;color:#6c6356">' + esc(c.tlMetaNote || '※ 干支以西元年份簡略對照，傳統年界以立春（約 2/4）為準。') + '</p><div class="tl">' + tl + '</div></div>';
     }
-    body += '<div class="card"><h3>計算與判讀說明</h3><div class="rb"><p><b>• 級別定義（1–4 級）：</b>1 級最強（權重 4）、2 級次強（3）、3 級中等（2）、4 級最弱／延續（1）。<br>' +
-      '<b>• 0／5／雙0 規則：</b>夾 5 為強化（×1.3）；夾 0 為隱性／延遲／不透明（×0.78）；連夾 00 標為「雙0・極隱（規則衍生）」，內文同步列原始碼段（例：3008→38）以利核對。尾數 0 獨立列為收斂提醒，不計入吉星比例。<br>' +
-      '<b>• 伏位承接：</b>伏位本身不具獨立吉凶，依規則標註「承接前一組非伏位磁場」，代表該特質的延續與觀望期。<br>' +
-      '<b>• 立春年界：</b>流年干支以西元年份簡略對照；傳統年界以立春（約國曆 2/4）為準，非 1/1。</p></div></div>';
+    body += '<div class="card"><h3>計算與判讀說明</h3><div class="rb">' + buildSharedLegendHtml() + '</div></div>';
     var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + stampYmdHm() + '.html';
     var footTxt = (c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜' : '數字易經・生命密碼 離線報告｜') + '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, footTxt));
@@ -2377,10 +2418,10 @@ body {
       '<div class="rb"><h4>當下處境（本卦・' + r.baseHex.name + '）</h4><p>' + esc(r.baseHex.meaning) + '</p></div>' +
       '<div class="rb c"><h4>字義與典故白話（' + x.movLbl + '・為主）</h4><p>' + esc(x.yaoMeaningFull || r.yaoObj.meaning) + '</p></div>' +
       '<div class="rb"><h4>發展趨勢（之卦・' + r.chHex.name + '）</h4><p>' + esc(r.chHex.meaning) + '</p></div>' +
-      '<div class="rb"><h4>【' + esc(catFull) + '】專屬行動建議</h4>' + stepsHtml + '</div></div></div>' +
+      '<div class="rb"><h4>【' + esc(catFull) + '】專屬行動建議</h4>' + stepsHtml + '</div></div>' + (x.investFlag ? investWarnHtml(true) : '') + '</div>' +
       (note ? '<div class="card"><h3>事後驗證筆記</h3><p style="margin:0;font-size:13.2px">' + esc(note) + '</p></div>' : '');
     var fname = '心易問卦_' + r.baseHex.name + '_' + x.dateCompact + '.html';
-    downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, '心易・數字問卦 離線報告｜僅供文化探索與生活參考'));
+    downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, '心易・數字問卦 離線報告｜僅供文化探索與自我覺察參考' + (x.investFlag ? '，不構成任何投資建議' : '')));
   }
 
   // 預設展示範例
