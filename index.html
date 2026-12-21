@@ -1078,7 +1078,7 @@ body {
       var backGood = validPairs.slice(1).filter(function (it) { return it.cat === 'good' && it.level <= 2; });
       if (frontBad.length && backGood.length >= 2) {
         var fb = frontBad[0];
-        var bgDesc = backGood.map(function (it) { return it.pair + it.star + (it.boost ? '(含5強化)' : ''); }).join('、');
+        var bgDesc = backGood.map(function (it) { return it.pair + it.star + (it.boost ? '(含5)' : ''); }).join('、');
         pushCombo('吉凶制化', 'heal', '前段' + fb.pair + fb.star + ' → 後段強吉星承接', '後段具【' + bgDesc + '】等高能吉星，能有效緩衝並轉化前段' + fb.star + '的直率張力或波動，形成先磨後順的格局。');
       }
     }
@@ -1452,7 +1452,7 @@ body {
     var html = '<section class="card reveal" id="compCard"><h3 class="energy-title">與本人命盤互補評析（生日 × 手機）</h3>' + inputRow +
       '<p class="tl-desc" style="margin-bottom:8px"><b>總評：</b>' + esc(comp.summary) + '</p>' +
       '<div class="reading-list grid2">' +
-        '<div class="r-block"><h4>本命缺失補強</h4><p>' + esc(comp.filled.length ? comp.filled.join('；') : '本命主要缺項於此號未明顯補上。') + '</p></div>' +
+        '<div class="r-block"><h4>本命未顯現／待補強（對照 ' + esc(comp.birthPretty) + ' 報告）</h4><p>' + esc(comp.filled.length ? comp.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
         '<div class="r-block cinn"><h4>強挑戰星疊加提醒</h4><p>' + esc(comp.overlapBad.length ? comp.overlapBad.join('；') : '未出現高強度挑戰星重複疊加，風險相對溫和。') + '</p></div>' +
       '</div>' +
       (comp.overlapGood.length ? '<div class="weight-note">適配亮點：' + esc(comp.overlapGood.join('、')) + '</div>' : '') +
@@ -1575,7 +1575,7 @@ body {
         '<div class="stage-box"><div class="sg-lbl">前段・起步印象</div><div class="sg-code">' + esc(an.stages.front.code) + '</div><div class="sg-desc">' + esc(an.stages.front.txt) + '</div></div>' +
         '<div class="stage-box"><div class="sg-lbl">中段・處事手段</div><div class="sg-code">' + esc(an.stages.mid.code) + '</div><div class="sg-desc">' + esc(an.stages.mid.txt) + '</div></div>' +
         '<div class="stage-box"><div class="sg-lbl">後四碼・結果與留財</div><div class="sg-code">' + esc(an.stages.tail.code) + '</div><div class="sg-desc">' + esc(an.stages.tail.txt) + '</div></div>' +
-      '</div><div style="font-size:10.8px;color:var(--muted);text-align:center;margin-top:4px">※ 各段間保留銜接碼，供看清磁場過渡。</div>';
+      '</div><div style="font-size:10.8px;color:#6c6356;text-align:center;margin-top:4px">※ 各段間保留銜接碼，供看清磁場過渡。</div>';
     }
 
     var headPrefix = isPhone ? '號碼格局：' : '命格：';
@@ -1591,7 +1591,7 @@ body {
       '<section class="card reveal">' +
         '<div class="energy-grid">' +
           '<div><h3 class="energy-title">三段式能量比例與分佈</h3>' +
-          '<div style="font-size:11.2px;color:var(--muted);margin:-2px 0 4px">▸ 未加權・組數比例（共 ' + an.validPairs.length + ' 組有效配對，各組等重）</div>' +
+          '<div style="font-size:11.2px;color:var(--muted);margin:-2px 0 4px">▸ 未加權・組數比例（分母 ' + an.validPairs.length + ' 組有效配對，各組等重）</div>' +
           '<div class="energy-stats"><span class="g">吉星 ' + an.goodPctStr + '%（' + an.goodCnt + '組）</span><span class="f">伏位(延續) ' + an.fuPctStr + '%（' + an.fuCnt + '組）</span><span class="b">挑戰星 ' + an.badPctStr + '%（' + an.badCnt + '組）</span></div>' +
           '<div class="ratio-track"><div class="ratio-g" style="width:' + an.goodPct + '%"></div><div class="ratio-f" style="width:' + an.fuPct + '%"></div><div class="ratio-b" style="width:' + an.badPct + '%"></div></div>' +
           '<div class="weight-note">▸ <b>加權能量比例</b>（依級數與 0／5 權重計算）：吉星 <b>' + an.wGoodPctStr + '%</b>・伏位 <b>' + an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + an.wBadPctStr + '%</b><br>※ 未加權看「組數多寡」，加權看「強度佔比」；右側雷達圖採<b>加權口徑</b>。</div>' +
@@ -1607,6 +1607,10 @@ body {
     var tailIsWarn = parsed.tailZero || (an.lastValid && an.lastValid.cat === 'bad');
     var tailBoxCls = tailIsWarn ? 'r-block cinn' : 'r-block gold';
     var tailExpCls = tailIsWarn ? 'rb c' : 'rb';
+    var comboAdvTags = { '吉凶制化': 1, '級數匹配': 1, '跨伏位制化': 1 };
+    var comboAdvCnt = an.combos.filter(function (cb) { return !!comboAdvTags[cb.tag]; }).length;
+    var comboPairCnt = an.combos.length - comboAdvCnt;
+    var comboHeadTxt = '關鍵磁場組合與進階格局（相鄰／重疊／跨伏位 ' + comboPairCnt + ' 項・進階判讀 ' + comboAdvCnt + ' 項）';
     var rightHtml =
       '<section class="card reveal">' +
         '<h3 class="energy-title">' + titles[0] + '</h3>' +
@@ -1618,7 +1622,7 @@ body {
         '</div>' +
       '</section>' +
       '<section class="card reveal">' +
-        '<h3 class="energy-title">關鍵磁場組合與進階格局（共 ' + an.combos.length + ' 組）</h3>' +
+        '<h3 class="energy-title">' + comboHeadTxt + '</h3>' +
         '<div class="combo-list">' + combosHtml + '</div>' +
         '<div class="' + tailBoxCls + '" style="margin-top:10px"><h4>尾數收尾觀察</h4><p>' + esc(tailNote) + '</p></div>' +
       '</section>';
@@ -2227,7 +2231,7 @@ body {
 
   function buildStandaloneHtml(pageTitle, subtitle, bodyHtml, footerTxt) {
     var css =
-      '*{box-sizing:border-box}body{margin:0;padding:24px 16px 36px;background:#efe8da;color:#2c2620;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}' +
+      ':root{--muted:#6c6356}*{box-sizing:border-box}body{margin:0;padding:24px 16px 36px;background:#efe8da;color:#2c2620;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}' +
       '.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}' +
       '.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1.5px solid #c8a258;flex-wrap:wrap}' +
       '.hl{display:flex;align-items:center;gap:12px}.hd h1{margin:0;font-family:"Noto Serif TC",serif;font-size:21px;color:#15352d}.hd p{margin:2px 0 0;font-size:12px;color:#6c6356}' +
@@ -2301,7 +2305,7 @@ body {
       '<p class="rn">' + esc(c.ruleText) + '｜重點強能量：' + esc(c.strongSummary) + '</p><div class="fl">' + fl + '</div>' +
       (c.stagesHtml ? c.stagesHtml.replace(/stage-grid/g,'sg').replace(/stage-box/g,'sb').replace(/sg-lbl/g,'st-lbl').replace(/sg-code/g,'st-c').replace(/sg-desc/g,'st-d') : '') + '</div>' +
       '<div class="card"><div class="eg"><div><h3>三段式能量比例與分佈</h3>' +
-      '<div style="font-size:11px;color:#6c6356;margin:-2px 0 4px">▸ 未加權・組數比例（共 ' + c.an.validPairs.length + ' 組有效配對，各組等重）</div>' +
+      '<div style="font-size:11px;color:#6c6356;margin:-2px 0 4px">▸ 未加權・組數比例（分母 ' + c.an.validPairs.length + ' 組有效配對，各組等重）</div>' +
       '<div style="font-size:12.6px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPctStr + '%（' + c.an.goodCnt + '組）</span>・<span style="color:#8c6e34">伏位 ' + c.an.fuPctStr + '%（' + c.an.fuCnt + '組）</span>・<span style="color:#8d4239">挑戰星 ' + c.an.badPctStr + '%（' + c.an.badCnt + '組）</span></div>' +
       '<div class="bar"><div class="bg" style="width:' + c.an.goodPct + '%"></div><div class="bf" style="width:' + c.an.fuPct + '%"></div><div class="bb" style="width:' + c.an.badPct + '%"></div></div>' +
       '<div class="wn">▸ <b>加權能量比例</b>（1級=4→4級=1，5強化×1.3，0隱性×0.78）：吉星 <b>' + c.an.wGoodPctStr + '%</b>・伏位 <b>' + c.an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + c.an.wBadPctStr + '%</b>（未加權看組數，加權看強度；右側雷達圖採加權口徑）</div>' +
@@ -2311,14 +2315,14 @@ body {
       '<div class="rb"><h4>' + c.titles[2] + '</h4><p>' + esc(c.b2) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[3] + '</h4><p>' + esc(c.b3) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[4] + '</h4><p style="white-space:pre-line">' + esc(c.b4) + '</p></div></div></div>' +
-      '<div class="card"><h3>關鍵磁場組合與進階格局（共 ' + c.an.combos.length + ' 組）</h3>' + c.combosHtml.replace(/combo-item/g, 'cb').replace(/combo-tag/g, 'ct') +
+      '<div class="card"><h3>關鍵磁場組合與進階格局（相鄰／重疊／跨伏位 ' + c.an.combos.filter(function (cb) { return !({'吉凶制化':1,'級數匹配':1,'跨伏位制化':1})[cb.tag]; }).length + ' 項・進階判讀 ' + c.an.combos.filter(function (cb) { return !!({'吉凶制化':1,'級數匹配':1,'跨伏位制化':1})[cb.tag]; }).length + ' 項）</h3>' + c.combosHtml.replace(/combo-item/g, 'cb').replace(/combo-tag/g, 'ct') +
       '<div class="' + (c.tailExpCls || 'rb') + '" style="margin-top:8px"><h4>尾數收尾觀察</h4><p>' + esc(c.tailNote) + '</p></div></div>';
     if (c.mode === 'phone' && c.compData) {
       var cd = c.compData;
       body += '<div class="card"><h3>與本人命盤互補評析（生日 × 手機）</h3>' +
         '<p class="rn">比對生日：' + esc(cd.birthPretty) + '</p>' +
         '<p style="margin:0 0 8px;font-size:12.8px"><b>總評：</b>' + esc(cd.summary) + '</p>' +
-        '<div class="rg"><div class="rb"><h4>本命缺失補強</h4><p>' + esc(cd.filled.length ? cd.filled.join('；') : '本命主要缺項於此號未明顯補上。') + '</p></div>' +
+        '<div class="rg"><div class="rb"><h4>本命未顯現／待補強（對照 ' + esc(cd.birthPretty) + ' 報告）</h4><p>' + esc(cd.filled.length ? cd.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
         '<div class="rb c"><h4>強挑戰星疊加提醒</h4><p>' + esc(cd.overlapBad.length ? cd.overlapBad.join('；') : '未出現高強度挑戰星重複疊加。') + '</p></div></div>' +
         (cd.overlapGood.length ? '<div class="wn">適配亮點：' + esc(cd.overlapGood.join('、')) + '</div>' : '') + '</div>';
     }
