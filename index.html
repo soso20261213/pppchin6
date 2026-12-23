@@ -98,11 +98,11 @@ body {
   .hero { justify-content: flex-start; padding: 6px 4px 0; }
   .brand-logo { width: 52px; height: 52px; font-size: 38px; }
   .header-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .tabs { width: 460px; flex-shrink: 0; }
+  .tabs { width: 540px; flex-shrink: 0; }
 }
 
 .tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   border-radius: 12px; overflow: hidden; border: 1px solid var(--sand-deep);
   background: var(--sand); box-shadow: var(--shadow-sm);
 }
@@ -358,6 +358,7 @@ body {
 .combo-tag.heal { background: #e6ead9; color: #3f5228; }
 .combo-tag.dbl { background: #f0e0c0; color: #6e4e15; }
 .lichun-note { font-size: 11.5px; color: #7a4a12; background: #f8eed9; border: 1px solid #e0c892; border-radius: 8px; padding: 5px 9px; margin: 6px 0 10px; }
+@media (max-width: 480px) { .tab-btn { font-size: 12.5px; padding: 11px 2px; letter-spacing: 0; } }
 @media (max-width: 520px) { .struct-grid, .stage-grid, .timing-strip { grid-template-columns: 1fr; } }
 .yao-bar-wrap { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 10px; }
 .yao-solid { width: 100%; height: 9px; border-radius: 3px; background: var(--charcoal); }
@@ -506,7 +507,7 @@ body {
     <header class="hero">
       <div class="brand-logo" aria-hidden="true">易</div>
       <div>
-        <h1>數字易經・生命密碼 <span id="appVerBadge" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e4d4b4;color:#4f3d1d;vertical-align:middle;margin-left:4px;font-family:sans-serif">v20.1.6</span></h1>
+        <h1>數字易經・生命密碼 <span id="appVerBadge" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e4d4b4;color:#4f3d1d;vertical-align:middle;margin-left:4px;font-family:sans-serif">v20.2.0</span></h1>
         <p>探尋數字磁場 ・ 觀象心易問卦</p>
       </div>
     </header>
@@ -514,6 +515,7 @@ body {
     <div class="tabs" role="tablist" aria-label="功能切換">
       <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="birth">算生日密碼</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="phone">算手機磁場</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="code">證號車牌</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="iching">心易問卦</button>
     </div>
   </div>
@@ -545,6 +547,20 @@ body {
           </div>
           <div class="code-line">分析序列：<b id="phonePreview">912345678</b></div>
           <button type="button" class="btn-gold" id="btnPhone">✦ 開始解析手機磁場</button>
+        </div>
+
+        <div id="pane-code" style="display:none">
+          <h2 class="field-title">輸入身分證或車牌號碼</h2>
+          <div class="phone-box">
+            <input id="inCode" type="text" value="ABC-1234" placeholder="例：ABC-1234" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="身分證或車牌號碼">
+          </div>
+          <div class="rule-toggle" role="group" aria-label="英文字母換算規則">
+            <button type="button" class="rule-btn active" data-crule="az">字母換數字（A=01…Z=26）</button>
+            <button type="button" class="rule-btn" data-crule="num">只看數字</button>
+          </div>
+          <div class="code-line">分析序列：<b id="codePreview"></b></div>
+          <p style="margin:-4px 0 12px;font-size:11.6px;color:var(--muted);text-align:center;line-height:1.45">※ 字母換算各派不同，這裡採常見的 A=01…Z=26。號碼只在這台裝置計算，不會上傳；報告含完整數字，分享前請留意。</p>
+          <button type="button" class="btn-gold" id="btnCode">✦ 開始解析號碼磁場</button>
         </div>
 
         <p class="err-msg" id="errMsg" role="alert"></p>
@@ -1036,6 +1052,22 @@ body {
     var wFuPctStr = fmtPct(round1((wFu / wTotal) * 100));
     var wBadPctStr = fmtPct(round1((wBad / wTotal) * 100));
 
+    // 進階比例：伏位併入所承接磁場的吉凶；號碼類再加重尾數（落在後四碼×1.5、最後一組×2，為本程式設定）
+    var aGood = 0, aFu = 0, aBad = 0, advDetail = [];
+    var advLen = parsed.analyzedDigits.length, useTail = !!parsed.tailWeight && advLen >= 6;
+    validPairs.forEach(function (it, i) {
+      var w = (5 - it.level) * (it.boost ? 1.3 : 1) * (it.hidden ? 0.78 : 1);
+      var m = !useTail ? 1 : i === validPairs.length - 1 ? 2 : (it.anchorEnd > advLen - 4 ? 1.5 : 1);
+      var c = it.star === '伏位' && it.inheritFrom ? STAR_META[it.inheritFrom].cat : it.cat;
+      if (it.star === '伏位' && it.inheritFrom) advDetail.push(it.pair + '伏位隨' + it.inheritFrom + '算' + (c === 'good' ? '吉' : '挑戰'));
+      if (c === 'good') aGood += w * m; else if (c === 'fu') aFu += w * m; else aBad += w * m;
+    });
+    var aTotal = aGood + aFu + aBad || 1;
+    var adv = {
+      good: fmtPct(round1((aGood / aTotal) * 100)), fu: fmtPct(round1((aFu / aTotal) * 100)), bad: fmtPct(round1((aBad / aTotal) * 100)),
+      tail: useTail, detail: advDetail
+    };
+
     var ranked = STAR_ORDER.map(function (s) {
       return { star: s, count: counts[s], weight: weights[s], cat: STAR_META[s].cat };
     }).sort(function (a, b) { return b.weight !== a.weight ? b.weight - a.weight : b.count - a.count; });
@@ -1095,6 +1127,16 @@ body {
         var bgDesc = backGood.map(function (it) { return it.pair + it.star + (it.boost ? '（含 5 強化）' : ''); }).join('、');
         pushCombo('吉凶制化', 'heal', '前段' + fb.pair + fb.star + ' → 後段強吉星承接', '後段具【' + bgDesc + '】等高能吉星，能有效緩衝並轉化前段' + fb.star + '的直率張力或波動，形成先磨後順的格局。');
       }
+    }
+    // 生氣→天醫→延年 依序相連：常見的五鬼化解組合，順序不可換
+    for (var t3 = 0; t3 < validPairs.length - 2; t3++) {
+      var g1 = validPairs[t3], g2 = validPairs[t3 + 1], g3 = validPairs[t3 + 2];
+      if (g1.star !== '生氣' || g2.star !== '天醫' || g3.star !== '延年') continue;
+      var wuBefore = validPairs.slice(0, t3).some(function (it) { return it.star === '五鬼'; });
+      var wuAfter = validPairs.slice(t3 + 3).some(function (it) { return it.star === '五鬼'; });
+      pushCombo('三吉連珠', 'heal', g1.pair + '生氣 → ' + g2.pair + '天醫 → ' + g3.pair + '延年',
+        '貴人帶來機會、機會轉成收穫、再靠紀律守住，順序完整。' +
+        (wuBefore ? '前面的五鬼由這組三連承接，屬於「生氣＋天醫＋延年」化解五鬼的格局。' : wuAfter ? '五鬼出現在三連之後，是否仍算化解，各派看法不一。' : '本號沒有五鬼，直接視為順勢的吉星格局。'));
     }
     // 跨伏位組合（如 98禍害 → 88伏位 → 86天醫）
     for (var j = 0; j < validPairs.length - 2; j++) {
@@ -1176,7 +1218,7 @@ body {
       goodCnt: goodCnt, fuCnt: fuCnt, badCnt: badCnt,
       goodPct: goodPct, fuPct: fuPct, badPct: badPct,
       goodPctStr: goodPctStr, fuPctStr: fuPctStr, badPctStr: badPctStr,
-      wGoodPctStr: wGoodPctStr, wFuPctStr: wFuPctStr, wBadPctStr: wBadPctStr,
+      adv: adv, wGoodPctStr: wGoodPctStr, wFuPctStr: wFuPctStr, wBadPctStr: wBadPctStr,
       ranked: ranked, primary: primary, secondary: secondary,
       activeGood: activeGood, activeBad: activeBad,
       combos: combos, topRoles: topRoles, stages: stages, lastValid: lastValid
@@ -1184,6 +1226,44 @@ body {
   }
 
   // 雷達圖：0 組半徑嚴格為 0，外圈標示組數
+  // 生命靈數（西方數字學，與八星磁場是不同系統）：生日 8 碼逐位相加到個位數
+  var LIFE_TRAITS = {
+    1: '獨立、有主見、敢開創；留意過度好強', 2: '體貼、善合作、重感受；留意依賴與猶豫', 3: '表達力強、有創意、樂觀；留意三分鐘熱度',
+    4: '踏實、重秩序、耐力好；留意固執與不安', 5: '愛自由、適應力強、好奇；留意定性不足', 6: '負責、照顧人、重和諧；留意攬太多與操心',
+    7: '愛思考、重分析、求真；留意多疑與疏離', 8: '有企圖心、重成果、會管理；留意太重得失', 9: '有同理心、理想高、願付出；留意不切實際'
+  };
+  function sumChain(digits) {
+    var chain = [], cur = String(digits);
+    do {
+      var sum = cur.split('').reduce(function (a, b) { return a + Number(b); }, 0);
+      chain.push(sum); cur = String(sum);
+    } while (sum > 9);
+    return chain;
+  }
+  function analyzeLifeNumber(code) {
+    var chain = sumChain(code), dayChain = sumChain(code.slice(6, 8));
+    return {
+      code: code, chain: chain, num: chain[chain.length - 1], dayNum: dayChain[dayChain.length - 1],
+      master: chain.find(function (x) { return x === 11 || x === 22 || x === 33; }) || 0
+    };
+  }
+  function lifeNumberText(li) {
+    return '主命數 ' + li.num + '（' + li.code.split('').join('+') + ' = ' + li.chain.join(' → ') + '）：' + LIFE_TRAITS[li.num] + '。' +
+      (li.master ? '加總過程出現卓越數 ' + li.master + '，有些派別會直接以 ' + li.master + ' 論。' : '') +
+      '生日數 ' + li.dayNum + '：' + LIFE_TRAITS[li.dayNum] + '。';
+  }
+  var LIFE_NOTE = '※ 生命靈數屬西方數字學，和上面的八星磁場是不同系統，請分開參考。年月日先各自化簡再相加的派別，主命數相同，但卓越數可能不同。';
+
+  function advRatioText(an) {
+    return '吉星 ' + an.adv.good + '%・伏位 ' + an.adv.fu + '%・挑戰星 ' + an.adv.bad + '%';
+  }
+  function advRatioHtml(an) {
+    if (!an.validPairs.length) return '';
+    return '▸ <b>進階判讀比例</b>（伏位隨前一組計吉凶' + (an.adv.tail ? '＋尾數加重' : '') + '）：<b>' + advRatioText(an) + '</b>' +
+      (an.adv.detail.length ? '<br>※ ' + esc(an.adv.detail.join('、')) + '。' : '') +
+      (an.adv.tail ? '<br>※ 落在後四碼的配對×1.5、最後一組×2；倍數為本程式設定，各派不一。' : '');
+  }
+
   function buildRadarSvg(counts, weights, maxW) {
     var cx = 82, cy = 82, r = 46, n = STAR_ORDER.length;
     function pt(i, k) {
@@ -1349,10 +1429,10 @@ body {
 
   // === State & Tabs ===
   var state = {
-    tab: 'birth', phoneRule: 'skip0', cat: '事業', subCat: '', timeScale: 'auto', mmdd: '0110',
+    tab: 'birth', phoneRule: 'skip0', codeRule: 'az', numNoun: '手機', cat: '事業', subCat: '', timeScale: 'auto', mmdd: '0110',
     lastCopy: '', lastIchingCopy: '', lastNumCtx: null, lastIchingCtx: null, customYears: [], birthEntered: false
   };
-  var APP_VERSION = 'v20.1.6';
+  var APP_VERSION = 'v20.2.0';
   var appVerBadgeEl = document.getElementById('appVerBadge');
   if (appVerBadgeEl) appVerBadgeEl.textContent = APP_VERSION;
   var INVEST_RE = /(股市|股票|台股|美股|ETF|基金|投資|期貨|當沖|加密貨幣|比特幣|虛擬幣|買賣|進場|出場|持股|虧損|賺賠|融資|券商)/i;
@@ -1386,22 +1466,42 @@ body {
       if (!isI) {
         document.getElementById('pane-birth').style.display = state.tab === 'birth' ? 'block' : 'none';
         document.getElementById('pane-phone').style.display = state.tab === 'phone' ? 'block' : 'none';
+        document.getElementById('pane-code').style.display = state.tab === 'code' ? 'block' : 'none';
+        errMsg.textContent = '';
       }
     });
   });
 
-  document.querySelectorAll('.rule-btn').forEach(function (btn) {
+  document.querySelectorAll('[data-prule]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.phoneRule = btn.getAttribute('data-prule');
-      document.querySelectorAll('.rule-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('[data-prule]').forEach(function (b) { b.classList.toggle('active', b === btn); });
       syncPreviews();
     });
   });
+  document.querySelectorAll('[data-crule]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.codeRule = btn.getAttribute('data-crule');
+      document.querySelectorAll('[data-crule]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      syncPreviews();
+    });
+  });
+
+  function normCode(s) { return String(s || '').normalize('NFKC').toUpperCase().replace(/[\s\-‐-―−.·]/g, ''); }
+  // 英文字母依 A=01…Z=26 換成兩位數；選「只看數字」則略過字母
+  function codeToDigits(s, rule) {
+    return normCode(s).replace(/[A-Z]/g, function (ch) { return rule === 'num' ? '' : String(ch.charCodeAt(0) - 64).padStart(2, '0'); });
+  }
+  function maskCode(s) {
+    var c = normCode(s);
+    return /^[A-Z][A-Z0-9]\d{8}$/.test(c) ? c.slice(0, 2) + '•••••' + c.slice(-3) : c;
+  }
 
   var inYear = document.getElementById('inYear');
   var inMonth = document.getElementById('inMonth');
   var inDay = document.getElementById('inDay');
   var inPhone = document.getElementById('inPhone');
+  var inCode = document.getElementById('inCode');
   var errMsg = document.getElementById('errMsg');
   var loaderBox = document.getElementById('loaderBox');
 
@@ -1416,8 +1516,9 @@ body {
     document.getElementById('birthPreview').textContent = b.code.length === 8 ? b.code : '請填完整日期';
     var p = parseDigitsToMagnetic(inPhone.value, { phoneRule: state.phoneRule });
     document.getElementById('phonePreview').textContent = p.analyzedDigits || '未輸入';
+    document.getElementById('codePreview').textContent = codeToDigits(inCode.value, state.codeRule).replace(/^0/, '') || '未輸入';
   }
-  [inYear, inMonth, inDay, inPhone].forEach(function (el) { el.addEventListener('input', syncPreviews); });
+  [inYear, inMonth, inDay, inPhone, inCode].forEach(function (el) { el.addEventListener('input', syncPreviews); });
   [inYear, inMonth, inDay].forEach(function (el) { el.addEventListener('input', function () { state.birthEntered = true; }); });
   syncPreviews();
 
@@ -1473,14 +1574,14 @@ body {
         var pTag = phItems.map(function (it) { return it.pair + '(' + it.level + '級)'; }).join('/');
         var isStrongPair = (bBest <= 2 && pBest <= 2);
         if (bBest <= 2 || pBest <= 2 || bc + pc >= 3) {
-          overlapBad.push((isStrongPair ? '強雙' : '雙') + st + '疊加（本命 ' + bTag + '＋手機 ' + pTag + '）：' + (st === '禍害' ? '雙方直率氣場相加，重要條件建議文字留存並留緩衝。' : st === '五鬼' ? '變動與靈感同步放大，宜固定作息與現金預備。' : st === '絕命' ? '衝勁加倍但波動也大，務必嚴守預算停損。' : '情緒與人情敏感度較高，留意界線。'));
+          overlapBad.push((isStrongPair ? '強雙' : '雙') + st + '疊加（本命 ' + bTag + '＋' + state.numNoun + ' ' + pTag + '）：' + (st === '禍害' ? '雙方直率氣場相加，重要條件建議文字留存並留緩衝。' : st === '五鬼' ? '變動與靈感同步放大，宜固定作息與現金預備。' : st === '絕命' ? '衝勁加倍但波動也大，務必嚴守預算停損。' : '情緒與人情敏感度較高，留意界線。'));
         }
       } else if (bc > 0 && pc > 0 && STAR_META[st].cat === 'good') {
-        overlapGood.push(st + '共振（本命' + bc + '＋手機' + pc + '組）');
+        overlapGood.push(st + '共振（本命' + bc + '＋' + state.numNoun + pc + '組）');
       }
     });
     var summary = '';
-    if (filled.length && !overlapBad.length) summary = '這支手機與本命盤相當互補，能自然補上原本較少的能量，且沒有疊加高風險挑戰星。';
+    if (filled.length && !overlapBad.length) summary = '這組' + state.numNoun + '與本命盤相當互補，能自然補上原本較少的能量，且沒有疊加高風險挑戰星。';
     else if (filled.length && overlapBad.length) summary = '整體具互補亮點（能補缺），但同時疊加了原本就偏強的挑戰星特質，使用上重在掌握溝通與風控節奏。';
     else if (overlapBad.length) summary = '此號偏強化本命原有張力，未明顯補缺，建議搭配另一組較溫和的連絡方式平衡使用。';
     else summary = '此號與本命能量走向相近，呈現穩健延續的效果。';
@@ -1494,8 +1595,8 @@ body {
     var inputRow = withInput
       ? '<div class="comp-head"><span style="font-size:12px;color:var(--muted)">比對生日：</span><input type="text" id="compBirthInp" class="comp-date-inp" maxlength="10" value="' + esc(comp ? comp.birthCode : '') + '" placeholder="YYYYMMDD"></div>'
       : (comp ? '<div class="rule-note" style="margin-bottom:8px">比對生日：' + esc(comp.birthPretty) + '</div>' : '');
-    if (!comp) return '<section class="card reveal" id="compCard"><h3 class="energy-title">與本人命盤互補評析（生日 × 手機）</h3>' + inputRow + '<p class="tl-desc">請輸入 8 碼西元生日（YYYYMMDD），即可自動評析補缺與雙星疊加。</p></section>';
-    var html = '<section class="card reveal" id="compCard"><h3 class="energy-title">與本人命盤互補評析（生日 × 手機）</h3>' + inputRow +
+    if (!comp) return '<section class="card reveal" id="compCard"><h3 class="energy-title">與本人命盤互補評析（生日 × ' + state.numNoun + '）</h3>' + inputRow + '<p class="tl-desc">請輸入 8 碼西元生日（YYYYMMDD），即可自動評析補缺與雙星疊加。</p></section>';
+    var html = '<section class="card reveal" id="compCard"><h3 class="energy-title">與本人命盤互補評析（生日 × ' + state.numNoun + '）</h3>' + inputRow +
       '<p class="tl-desc" style="margin-bottom:8px"><b>總評：</b>' + esc(comp.summary) + '</p>' +
       '<div class="reading-list grid2">' +
         '<div class="r-block"><h4>本命未顯現／待補強（對照 ' + esc(comp.birthPretty) + ' 報告・版本 ' + APP_VERSION + '）</h4><p>' + esc(comp.filled.length ? comp.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
@@ -1507,10 +1608,13 @@ body {
   }
 
   function renderNumReport(mode, label, rawCode, mmdd) {
-    var parsed = parseDigitsToMagnetic(rawCode, mode === 'phone' ? { phoneRule: state.phoneRule } : {});
+    // code＝身分證／車牌，判讀架構比照手機，但不套用手機專屬文字
+    var parsed = parseDigitsToMagnetic(rawCode, mode === 'phone' ? { phoneRule: state.phoneRule } : mode === 'code' ? { phoneRule: 'skip0' } : {});
+    parsed.tailWeight = mode !== 'birth';
+    state.numNoun = mode === 'code' ? '號碼' : '手機';
     if (!parsed.items.length) { errMsg.textContent = '無法拆解有效數字，請重新輸入。'; return; }
     var an = analyzeMagnetic(parsed);
-    var isPhone = mode === 'phone';
+    var isPhone = mode !== 'birth', isCode = mode === 'code';
     var p = an.primary.star, s = an.secondary ? an.secondary.star : null;
     var pm = STAR_META[p], sm = s ? STAR_META[s] : null;
     var noPairs = !an.validPairs.length;
@@ -1582,8 +1686,9 @@ body {
     var b4Risk = an.activeBad.length
       ? ('風險提醒：' + an.activeBad.slice(0, 3).map(function (r) { return '【' + r.star + '】' + (badWarnMap[r.star] || '失衡消耗'); }).join('；') + '。')
       : '風險提醒：本組無顯著挑戰星集中，仍宜維持作息與邊界感。';
+    var advKey = mode === 'phone' ? 'phoneAdvice' : 'advice';
     var b4Act = isPhone
-      ? ('建議行動：' + pm.phoneAdvice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】' + STAR_META[r.star].phoneAdvice; }).join(' ') : ''))
+      ? ('建議行動：' + pm[advKey] + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】' + STAR_META[r.star][advKey]; }).join(' ') : ''))
       : ('建議行動：' + pm.advice + (an.activeBad.length ? ' ' + an.activeBad.slice(0, 3).map(function (r) { return '針對【' + r.star + '】' + STAR_META[r.star].advice; }).join(' ') : ''));
     var b4 = b4Risk + '\n' + b4Act;
 
@@ -1612,7 +1717,9 @@ body {
       tailNote += ' 另因結尾含「0」，提醒成果容易收斂、隱沒或出現無形消耗，重大承諾與財務務必留足緩衝餘裕。';
     }
 
-    var ruleText = isPhone
+    var ruleText = isCode
+      ? '換算規則：' + (state.codeRule === 'num' ? '只看數字' : '字母 A=01…Z=26') + '，僅排除開頭 0（分析 ' + parsed.analyzedDigits + '）'
+      : isPhone
       ? (state.phoneRule === 'skip09' ? '起算規則：排除開頭 09，僅分析後 8 碼（' + parsed.analyzedDigits + '）' : '起算規則：僅排除開頭 0（分析 ' + parsed.analyzedDigits + '）')
       : ('出生數值：' + parsed.rawDigits);
 
@@ -1652,19 +1759,20 @@ body {
           '<div class="energy-stats"><span class="g">吉星 ' + an.goodPctStr + '%（' + an.goodCnt + '組）</span><span class="f">伏位(延續) ' + an.fuPctStr + '%（' + an.fuCnt + '組）</span><span class="b">挑戰星 ' + an.badPctStr + '%（' + an.badCnt + '組）</span></div>' +
           '<div class="ratio-track"><div class="ratio-g" style="width:' + an.goodPct + '%"></div><div class="ratio-f" style="width:' + an.fuPct + '%"></div><div class="ratio-b" style="width:' + an.badPct + '%"></div></div>' +
           '<div class="weight-note">▸ <b>加權能量比例</b>（依級數與 0／5 權重計算）：吉星 <b>' + an.wGoodPctStr + '%</b>・伏位 <b>' + an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + an.wBadPctStr + '%</b><br>※ 未加權看「組數多寡」，加權看「強度佔比」；右側雷達圖採<b>加權口徑</b>。</div>' +
+          (noPairs ? '' : '<div class="weight-note">' + advRatioHtml(an) + '</div>') +
           '<div class="energy-mini-traits">' + miniTraits + '</div></div>' +
           '<div class="radar-wrap">' + radarSvg + '</div>' +
         '</div>' +
       '</section>';
 
     var titles = isPhone
-      ? ['手機磁場解析', '核心氣場融合總論', '事業與財運交集方向', '對外人際與互動風格', '守財與使用建議']
+      ? [isCode ? '號碼磁場解析' : '手機磁場解析', '核心氣場融合總論', '事業與財運交集方向', '對外人際與互動風格', '守財與使用建議']
       : ['先天綜合解析', '核心特質融合總論', '事業與財運交集方向', '感情與人際特質', '開運小建議'];
 
     var tailIsWarn = parsed.tailZero || (an.lastValid && an.lastValid.cat === 'bad');
     var tailBoxCls = tailIsWarn ? 'r-block cinn' : 'r-block gold';
     var tailExpCls = tailIsWarn ? 'rb c' : 'rb';
-    var comboAdvTags = { '吉凶制化': 1, '級數匹配': 1, '跨伏位制化': 1 };
+    var comboAdvTags = { '吉凶制化': 1, '級數匹配': 1, '跨伏位制化': 1, '三吉連珠': 1 };
     var comboAdvCnt = an.combos.filter(function (cb) { return !!comboAdvTags[cb.tag]; }).length;
     var comboPairCnt = an.combos.length - comboAdvCnt;
     var comboHeadTxt = '關鍵磁場組合與進階格局（相鄰／重疊／跨伏位 ' + comboPairCnt + ' 項・進階判讀 ' + comboAdvCnt + ' 項）';
@@ -1689,6 +1797,11 @@ body {
       // 使用者還沒填過生日時不拿範例生日來比對
       compData = state.birthEntered ? computeComplementDiagnosis(getBirthCode().code, an) : null;
       rightHtml += buildCompCardHtml(compData, true);
+    }
+
+    var lifeInfo = mode === 'birth' ? analyzeLifeNumber(parsed.rawDigits) : null;
+    if (lifeInfo) {
+      rightHtml += '<section class="card reveal"><h3 class="energy-title">生命靈數（生日加總）</h3><div class="r-block"><p>' + esc(lifeNumberText(lifeInfo)) + '</p></div><div class="weight-note">' + LIFE_NOTE + '</div></section>';
     }
 
     var yInfos = [];
@@ -1744,6 +1857,8 @@ body {
       '▸ ' + titles[4] + '：' + b4,
       '▸ 尾數觀察：' + tailNote
     ];
+    if (an.validPairs.length) copyLines.splice(5, 0, '進階比例（伏位隨前組' + (an.adv.tail ? '＋尾數加重' : '') + '）：' + advRatioText(an));
+    if (lifeInfo) copyLines.push('▸ 生命靈數：' + lifeNumberText(lifeInfo));
     if (yInfos.length) {
       copyLines.push('', '【未來流年運勢】');
       yInfos.forEach(function (yi) { copyLines.push('・' + yi.year + ' ' + yi.gz + '（' + yi.code + '）：' + yi.seqText + '｜' + buildYearExtraNote(yi)); });
@@ -1755,7 +1870,7 @@ body {
       headPrefix: headPrefix, p: headStar, s: s, pm: pm, mottoTxt: mottoTxt, strongSummary: strongSummary,
       titles: titles, b1: b1, b2: b2, b3: b3, b4: b4,
       combosHtml: combosHtml, tailNote: tailNote, tailExpCls: tailExpCls, stagesHtml: stagesHtml,
-      compData: compData, birthCtx: birthCtx, tlMetaNote: tlMetaNote, hasCommon22Fu: hasCommon22Fu,
+      compData: compData, lifeInfo: lifeInfo, birthCtx: birthCtx, tlMetaNote: tlMetaNote, hasCommon22Fu: hasCommon22Fu,
       an: an, flowHtml: flowHtml, miniTraits: miniTraits, radarSvg: radarSvg,
       mmdd: mmdd, nowY: nowY
     };
@@ -1765,7 +1880,7 @@ body {
 
     document.getElementById('btnTopShare').addEventListener('click', function () { copyText(state.lastCopy, '已複製解析報告'); });
     document.getElementById('btnCopy').addEventListener('click', function () { copyText(state.lastCopy, '已複製解析報告'); });
-    document.getElementById('btnPrintNum').addEventListener('click', function () { triggerPrint((isPhone ? '手機磁場' : '生日密碼') + '｜' + label + ' 解析報告'); });
+    document.getElementById('btnPrintNum').addEventListener('click', function () { triggerPrint((isCode ? '號碼磁場' : isPhone ? '手機磁場' : '生日密碼') + '｜' + label + ' 解析報告'); });
     document.getElementById('btnExportNumHtml').addEventListener('click', exportNumStandaloneHtml);
 
     function onCompBirthInput(ev) {
@@ -1813,6 +1928,14 @@ body {
     if (code.length < 4) { errMsg.textContent = '請輸入至少 4 碼手機號碼。'; return; }
     runWithLoader(function () { renderNumReport('phone', code, code, null); });
   });
+  document.getElementById('btnCode').addEventListener('click', function () {
+    var raw = normCode(inCode.value);
+    if (!/^[A-Z0-9]+$/.test(raw)) { errMsg.textContent = '只能輸入英文字母、數字和「-」。'; return; }
+    var code = codeToDigits(raw, state.codeRule);
+    if (code.length < 4) { errMsg.textContent = '換算後至少要有 4 碼數字。'; return; }
+    runWithLoader(function () { renderNumReport('code', maskCode(raw), code, null); });
+  });
+  inCode.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('btnCode').click(); });
   inPhone.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('btnPhone').click(); });
 
   // === 心易問卦 ===
@@ -1927,6 +2050,47 @@ body {
       posOk: posOk, yingOk: yingOk, okCount: okCount,
       yingTxt: yingPairs.length ? yingPairs.join('、') + '正應' : '無正應（宜多靠自身協調）'
     };
+  }
+
+  // 梅花易數體用：動爻所在的卦為用、另一卦為體；互卦看過程、變卦看結果
+  var TRI_WUXING = { 1: '金', 2: '金', 3: '火', 4: '木', 5: '木', 6: '水', 7: '土', 8: '土' };
+  var WX_SHENG = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+  var WX_KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+  function tiRelation(tiWx, otherWx, who) {
+    if (tiWx === otherWx) return { rel: '比和', good: true, txt: '同氣相助，順遂' };
+    if (WX_SHENG[otherWx] === tiWx) return { rel: who + '生體', good: true, txt: '得助益，有進益' };
+    if (WX_KE[tiWx] === otherWx) return { rel: '體克' + who, good: true, txt: '能成，但較慢較費力' };
+    if (WX_SHENG[tiWx] === otherWx) return { rel: '體生' + who, good: false, txt: '付出多，有耗損' };
+    return { rel: who + '克體', good: false, txt: '受壓制，阻力大' };
+  }
+  function analyzeTiYong(res) {
+    var movLower = res.moving <= 3;
+    var ti = movLower ? res.upperNum : res.lowerNum, yong = movLower ? res.lowerNum : res.upperNum;
+    var bian = movLower ? res.chLowerNum : res.chUpperNum;
+    // 乾坤無互，互其變卦
+    var pure = res.baseHex.num === 1 || res.baseHex.num === 2;
+    var L = pure ? res.changedLines : res.baseLines;
+    var huLo = KEY_TO_TRI[L.slice(1, 4).join('')], huUp = KEY_TO_TRI[L.slice(2, 5).join('')];
+    var wx = TRI_WUXING[ti];
+    function mk(num, who) { var r = tiRelation(wx, TRI_WUXING[num], who); return { num: num, rel: r.rel, good: r.good, txt: r.txt }; }
+    var y = mk(yong, '用'), b = mk(bian, '變');
+    var hus = [mk(movLower ? huUp : huLo, '互'), mk(movLower ? huLo : huUp, '互')];
+    var sum = y.good && b.good ? '前後皆順：起頭與結果都對自己有利。'
+      : y.good ? '先順後難：起頭順利，後段要防耗損或受阻。'
+      : b.good ? '先難後順：起頭費力，撐過之後結果轉好。'
+      : '前後皆費力：宜縮小規模、保留退路。';
+    return { ti: ti, wx: wx, yong: y, hus: hus, bian: b, pure: pure, sum: sum };
+  }
+  function triLabel(n) { return TRIGRAMS[n].name + TRIGRAMS[n].sym + TRI_WUXING[n]; }
+  function buildTiYongHtml(ty) {
+    function box(lbl, name, desc) { return '<div class="struct-box"><div class="st-lbl">' + lbl + '</div><div class="st-name">' + name + '</div><div class="st-desc">' + desc + '</div></div>'; }
+    return '<div style="margin-top:12px;font-weight:800;font-size:13.2px;color:#15352d">體用五行生克（梅花易數）</div>' +
+      '<div class="struct-grid">' +
+        box('用卦（眼前）', triLabel(ty.yong.num), ty.yong.rel + '：' + ty.yong.txt) +
+        box('互卦（過程）', ty.hus.map(function (x) { return triLabel(x.num); }).join('・'), ty.hus.map(function (x) { return x.rel; }).join('、')) +
+        box('變卦（結果）', triLabel(ty.bian.num), ty.bian.rel + '：' + ty.bian.txt) +
+      '</div>' +
+      '<div class="weight-note">體卦代表自己：<b>' + triLabel(ty.ti) + '</b>｜<b>' + ty.sum + '</b><br>※ 動爻所在的卦為用、另一卦為體。' + (ty.pure ? '乾坤無互，改取變卦的互卦。' : '') + '這是象數派看法，與爻辭義理不同時請並列參考；未計入月令旺衰。</div>';
   }
 
   function extractYaoGloss(ci) {
@@ -2265,6 +2429,9 @@ body {
       '</div>' +
       '<div class="weight-note">六爻當位：<b>' + struct.okCount + ' / 6 爻當位</b>｜正應關係：<b>' + esc(struct.yingTxt) + '</b><br>※ 圖例：<b>當</b>＝當位（陽 1/3/5・陰 2/4/6）｜<b>不</b>＝不當位｜<b>應</b>＝正應（初四／二五／三上陰陽異）｜<b>無</b>＝無正應</div>';
 
+    var tiYong = analyzeTiYong(res);
+    structHtml += buildTiYongHtml(tiYong);
+
     var leftHtml = '<section class="card reveal">' +
       '<div class="report-bar" style="margin-bottom:10px"><div class="report-bar-title">【' + esc(displayCat) + '】' + res.baseHex.name + ' → ' + res.chHex.name + '</div>' +
       '<button type="button" class="icon-btn" id="btnIchingCopyTop" aria-label="複製解卦摘要">↗</button></div>' +
@@ -2320,6 +2487,7 @@ body {
       '【心易問卦】' + cat + (subCat ? '・' + subCat : '') + (qText ? '｜' + qText : ''),
       '下卦 ' + res.n1 + '÷8餘' + res.r1 + '→' + btL.name + '；上卦 ' + res.n2 + '÷8餘' + res.r2 + '→' + btU.name + '；變爻 ' + res.n3 + '÷6餘' + res.r3 + '→' + movLbl,
       '卦體結構：互卦' + struct.hu.name + '／錯卦' + struct.cuo.name + '／綜卦' + struct.zong.name + '｜' + struct.okCount + '/6當位｜' + struct.yingTxt,
+      '體用生克：體' + triLabel(tiYong.ti) + '｜用' + triLabel(tiYong.yong.num) + '（' + tiYong.yong.rel + '）｜互' + tiYong.hus.map(function (x) { return triLabel(x.num) + '（' + x.rel + '）'; }).join('') + '｜變' + triLabel(tiYong.bian.num) + '（' + tiYong.bian.rel + '）→ ' + tiYong.sum,
       '本卦：' + res.baseHex.name + '（' + res.baseHex.ci + '／' + res.baseHex.daxiang + '）',
       '變爻 ' + movLbl + '：' + res.yaoObj.ci + '（小象：' + res.yaoObj.xiang + '）→ ' + res.yaoObj.meaning,
       '之卦：' + res.chHex.name + '（' + res.chHex.ci + '）→ ' + res.chHex.meaning,
@@ -2451,7 +2619,7 @@ body {
 
   function exportNumStandaloneHtml() {
     var c = state.lastNumCtx; if (!c) return;
-    var title = (c.mode === 'birth' ? '生日密碼解析報告' : '手機磁場解析報告') + '｜' + c.label;
+    var title = (c.mode === 'birth' ? '生日密碼解析報告' : c.mode === 'code' ? '號碼磁場解析報告' : '手機磁場解析報告') + '｜' + c.label;
     var sub = '查詢日期：' + todayLabel() + '｜' + c.ruleText;
     var fl = c.an.parsed.items.map(function (it, i) {
       var arr = i < c.an.parsed.items.length - 1 ? '<span class="fa">→</span>' : '';
@@ -2476,17 +2644,19 @@ body {
       '<div style="font-size:12.6px;font-weight:700"><span style="color:#1e4b40">吉星 ' + c.an.goodPctStr + '%（' + c.an.goodCnt + '組）</span>・<span style="color:#8c6e34">伏位 ' + c.an.fuPctStr + '%（' + c.an.fuCnt + '組）</span>・<span style="color:#8d4239">挑戰星 ' + c.an.badPctStr + '%（' + c.an.badCnt + '組）</span></div>' +
       '<div class="bar"><div class="bg" style="width:' + c.an.goodPct + '%"></div><div class="bf" style="width:' + c.an.fuPct + '%"></div><div class="bb" style="width:' + c.an.badPct + '%"></div></div>' +
       '<div class="wn">▸ <b>加權能量比例</b>（1級=4→4級=1，5強化×1.3，0隱性×0.78）：吉星 <b>' + c.an.wGoodPctStr + '%</b>・伏位 <b>' + c.an.wFuPctStr + '%</b>・挑戰星（原稱凶星） <b>' + c.an.wBadPctStr + '%</b>（未加權看組數，加權看強度；右側雷達圖採加權口徑）</div>' +
+      (c.an.validPairs.length ? '<div class="wn">' + advRatioHtml(c.an) + '</div>' : '') +
       '<div class="mt">' + c.miniTraits + '</div></div><div style="text-align:center">' + c.radarSvg + '</div></div></div>' +
       '<div class="card"><h3>' + c.titles[0] + '</h3><div class="rg">' +
       '<div class="rb"><h4>' + c.titles[1] + '</h4><p>' + esc(c.b1) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[2] + '</h4><p>' + esc(c.b2) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[3] + '</h4><p>' + esc(c.b3) + '</p></div>' +
       '<div class="rb"><h4>' + c.titles[4] + '</h4><p style="white-space:pre-line">' + esc(c.b4) + '</p></div></div></div>' +
-      '<div class="card"><h3>關鍵磁場組合與進階格局（相鄰／重疊／跨伏位 ' + c.an.combos.filter(function (cb) { return !({'吉凶制化':1,'級數匹配':1,'跨伏位制化':1})[cb.tag]; }).length + ' 項・進階判讀 ' + c.an.combos.filter(function (cb) { return !!({'吉凶制化':1,'級數匹配':1,'跨伏位制化':1})[cb.tag]; }).length + ' 項）</h3>' + c.combosHtml.replace(/combo-item/g, 'cb').replace(/combo-tag/g, 'ct') +
+      '<div class="card"><h3>關鍵磁場組合與進階格局（相鄰／重疊／跨伏位 ' + c.an.combos.filter(function (cb) { return !({'吉凶制化':1,'級數匹配':1,'跨伏位制化':1,'三吉連珠':1})[cb.tag]; }).length + ' 項・進階判讀 ' + c.an.combos.filter(function (cb) { return !!({'吉凶制化':1,'級數匹配':1,'跨伏位制化':1,'三吉連珠':1})[cb.tag]; }).length + ' 項）</h3>' + c.combosHtml.replace(/combo-item/g, 'cb').replace(/combo-tag/g, 'ct') +
       '<div class="' + (c.tailExpCls || 'rb') + '" style="margin-top:8px"><h4>尾數收尾觀察</h4><p>' + esc(c.tailNote) + '</p></div></div>';
-    if (c.mode === 'phone' && c.compData) {
+    if (c.lifeInfo) body += '<div class="card"><h3>生命靈數（生日加總）</h3><div class="rb"><p>' + esc(lifeNumberText(c.lifeInfo)) + '</p></div><div class="wn">' + LIFE_NOTE + '</div></div>';
+    if (c.mode !== 'birth' && c.compData) {
       var cd = c.compData;
-      body += '<div class="card"><h3>與本人命盤互補評析（生日 × 手機）</h3>' +
+      body += '<div class="card"><h3>與本人命盤互補評析（生日 × ' + state.numNoun + '）</h3>' +
         '<p class="rn">比對生日：' + esc(cd.birthPretty) + '</p>' +
         '<p style="margin:0 0 8px;font-size:12.8px"><b>總評：</b>' + esc(cd.summary) + '</p>' +
         '<div class="rg"><div class="rb"><h4>本命未顯現／待補強（對照 ' + esc(cd.birthPretty) + ' 報告・版本 ' + APP_VERSION + '）</h4><p>' + esc(cd.filled.length ? cd.filled.join('；') : '本命主要未顯現項目於此號未明顯補上。') + '</p></div>' +
@@ -2509,8 +2679,8 @@ body {
     }
     var expHidden = (c.an.validPairs || []).find(function (it) { return it.zeroCnt >= 2; }) || (c.an.validPairs || []).find(function (it) { return it.hidden; }) || null;
     body += '<div class="card"><h3>計算與判讀說明</h3><div class="rb">' + buildSharedLegendHtml(expHidden) + '</div></div>';
-    var fname = (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_' + APP_VERSION + '_' + stampYmdHm() + '.html';
-    var footTxt = (c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜' : '數字易經・生命密碼 離線報告｜') + '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
+    var fname = (c.mode === 'code' ? '號碼磁場_' : (c.mode === 'birth' ? '生日密碼_' : '手機磁場_') + c.code + '_') + APP_VERSION + '_' + stampYmdHm() + '.html';
+    var footTxt = (c.mode === 'code' ? '數字易經・號碼磁場 離線報告｜' : c.mode === 'phone' ? '數字易經・手機磁場 離線報告｜' : '數字易經・生命密碼 離線報告｜') + '※ 本報告為數字易經規則衍生之參考分析，僅呈現氣質傾向與潛在風險，不代表命定結果，亦無法判定個人品格、道德底線或現實選擇；實際結果仍取決於個人作為與客觀條件。';
     downloadHtmlFile(fname, buildStandaloneHtml(title, sub, body, footTxt));
   }
 
@@ -2558,7 +2728,7 @@ body {
   }
 })();
 </script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v20.1.6</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v20.2.0</div>
 <div id="json-backup-pill" style="position:fixed;left:10px;bottom:10px;z-index:7999;display:inline-flex;align-items:center;gap:4px;font-family:system-ui,'Noto Sans TC',sans-serif"><button type="button" id="jb-exp" style="padding:3px 8px;border-radius:999px;border:1px solid #1b5e3c;background:#1b5e3c;color:#fff;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)">📤 匯出JSON</button><label style="padding:3px 8px;border-radius:999px;border:1px solid rgba(110,95,75,.3);background:rgba(255,253,248,.92);color:#4a3f35;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)">📥 匯入JSON<input type="file" id="jb-imp" accept=".json,application/json" style="display:none"></label></div>
 <style>@media print{#json-backup-pill,#app-ver-pill{display:none!important}}</style>
 <script>(function(){var APP="pppchin6",NAME="數字易經";var skip=function(k){return /gate|xian-apps-gate|xian-apps-share/i.test(k);};var eb=document.getElementById("jb-exp"),ib=document.getElementById("jb-imp");if(eb)eb.addEventListener("click",function(){try{var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!skip(k))d[k]=localStorage.getItem(k);}var t=new Date(),ymd=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var blob=new Blob([JSON.stringify({app:APP,exportedAt:ymd,storage:d},null,2)],{type:"application/json;charset=utf-8"});var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=NAME+"備份-"+ymd+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},1000);}catch(ex){alert("匯出失敗，請稍後再試。");}});if(ib)ib.addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result||""));if(!j||typeof j!=="object"||!j.storage||typeof j.storage!=="object"){alert("這不是有效的 "+NAME+" JSON 備份檔。");return;}var cnt=0;Object.keys(j.storage).forEach(function(k){if(!skip(k)&&j.storage[k]!=null){localStorage.setItem(k,String(j.storage[k]));cnt++;}});alert("已匯入 "+cnt+" 項備份資料，頁面將自動重新整理！");location.reload();}catch(ex){alert("讀取 JSON 檔失敗，請確認檔案格式。");}e.target.value="";};r.readAsText(f,"utf-8");});})();</script>
