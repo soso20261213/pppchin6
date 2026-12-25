@@ -20,7 +20,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 @media print{#xian-gate,#xian-gate-lock{display:none!important;}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="app-version" content="v20.1.1">
+<meta name="app-version" content="v20.3.0">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="數字易經">
@@ -66,6 +66,7 @@ html, body {
   margin: 0; padding: 0; min-height: 100vh;
   background: var(--paper); color: var(--charcoal);
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 16.5px;
   line-height: 1.55;
 }
 
@@ -108,7 +109,7 @@ body {
 }
 .tab-btn {
   border: 0; background: transparent; color: #4f463a; font-family: inherit;
-  font-size: 14px; font-weight: 700; padding: 11px 6px; cursor: pointer;
+  font-size: 17px; font-weight: 800; padding: 12px 4px; cursor: pointer;
   letter-spacing: 0.04em; transition: all 0.2s ease; white-space: nowrap;
 }
 .tab-btn.active { background: var(--ink); color: #f8f4ea; }
@@ -129,23 +130,23 @@ body {
 }
 @media (min-width: 1024px) { .gold-card, .card { padding: 20px 22px; } }
 
-.field-title { font-family: "Noto Serif TC", serif; font-size: 16.5px; font-weight: 700; margin: 0 0 12px; letter-spacing: 0.04em; }
+.field-title { font-family: "Noto Serif TC", serif; font-size: 18.5px; font-weight: 700; margin: 0 0 12px; letter-spacing: 0.04em; }
 
 .ymd-row { display: grid; grid-template-columns: 1.25fr 0.9fr 0.9fr; gap: 8px; }
 .ymd-box, .phone-box {
   display: flex; align-items: center; background: #f4efe5; border: 1px solid #d5cab5;
-  border-radius: 10px; padding: 0 10px; height: 44px;
+  border-radius: 10px; padding: 0 10px; height: 48px;
 }
 .ymd-box input, .phone-box input {
   width: 100%; min-width: 0; border: 0; background: transparent; color: var(--charcoal);
-  font-size: 16px; font-weight: 700; font-family: inherit; outline: none; padding: 0;
+  font-size: 19px; font-weight: 700; font-family: inherit; outline: none; padding: 0;
 }
 .ymd-box input { text-align: center; -moz-appearance: textfield; }
 .ymd-box input::-webkit-outer-spin-button, .ymd-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.ymd-box span { font-size: 13.5px; font-weight: 700; color: var(--muted); flex-shrink: 0; margin-left: 2px; }
+.ymd-box span { font-size: 16px; font-weight: 700; color: var(--muted); flex-shrink: 0; margin-left: 2px; }
 .phone-box input { letter-spacing: 0.08em; }
 
-.code-line { margin: 8px 2px 10px; font-size: 13px; color: var(--muted); }
+.code-line { margin: 8px 2px 10px; font-size: 15px; color: var(--muted); }
 .code-line b { color: var(--charcoal); letter-spacing: 0.08em; }
 
 .rule-toggle {
@@ -153,34 +154,34 @@ body {
 }
 .rule-btn {
   border: 1px solid var(--sand-deep); background: #f4efe5; color: #544b3e;
-  border-radius: 9px; padding: 7px 6px; font-size: 12.5px; font-weight: 700;
-  font-family: inherit; cursor: pointer; text-align: center;
+  border-radius: 9px; padding: 10px 6px; font-size: 15.5px; font-weight: 700;
+  font-family: inherit; cursor: pointer; text-align: center; min-height: 42px;
 }
 .rule-btn.active { background: var(--ink); border-color: var(--ink); color: #f8f4ea; }
 
 .select-box, .text-area {
   width: 100%; border-radius: 10px; border: 1px solid #d5cab5; background: #f4efe5;
-  color: var(--charcoal); font-family: inherit; font-size: 14px; padding: 10px 12px; outline: none;
+  color: var(--charcoal); font-family: inherit; font-size: 16.5px; padding: 10px 12px; outline: none;
 }
-.select-box { height: 44px; margin-bottom: 14px; font-weight: 600; }
-.text-area { min-height: 70px; resize: vertical; line-height: 1.5; }
+.select-box { height: 48px; margin-bottom: 14px; font-weight: 700; }
+.text-area { min-height: 76px; resize: vertical; line-height: 1.5; }
 
 .btn-gold {
-  width: 100%; border: 1px solid #a88442; border-radius: 10px; padding: 12px 16px;
+  width: 100%; border: 1px solid #a88442; border-radius: 10px; padding: 13px 16px;
   background: var(--gold-grad); color: #2f2412; font-family: "Noto Serif TC", serif;
-  font-size: 15.5px; font-weight: 900; letter-spacing: 0.06em; cursor: pointer;
+  font-size: 19px; font-weight: 900; letter-spacing: 0.06em; cursor: pointer; min-height: 50px;
   box-shadow: 0 5px 14px rgba(176,141,87,0.34), inset 0 1px 0 rgba(255,255,255,0.65);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
 .btn-ink {
-  border: 0; border-radius: 10px; padding: 11px 14px; background: var(--ink);
-  color: #f8f4ea; font-family: inherit; font-size: 14px; font-weight: 700;
+  border: 0; border-radius: 10px; padding: 12px 16px; background: var(--ink);
+  color: #f8f4ea; font-family: inherit; font-size: 17.5px; font-weight: 800; min-height: 46px;
   letter-spacing: 0.04em; cursor: pointer; box-shadow: var(--shadow-sm);
 }
 .btn-outline {
-  border: 1.5px solid #cbb17d; border-radius: 10px; padding: 11px 14px;
+  border: 1.5px solid #cbb17d; border-radius: 10px; padding: 12px 16px;
   background: var(--card); color: var(--charcoal); font-family: inherit;
-  font-size: 14px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
+  font-size: 17.5px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; min-height: 46px;
   box-shadow: var(--shadow-sm);
 }
 .btn-row-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -1432,7 +1433,7 @@ body {
     tab: 'birth', phoneRule: 'skip0', codeRule: 'az', numNoun: '手機', cat: '事業', subCat: '', timeScale: 'auto', mmdd: '0110',
     lastCopy: '', lastIchingCopy: '', lastNumCtx: null, lastIchingCtx: null, customYears: [], birthEntered: false
   };
-  var APP_VERSION = 'v20.2.0';
+  var APP_VERSION = 'v20.3.0';
   var appVerBadgeEl = document.getElementById('appVerBadge');
   if (appVerBadgeEl) appVerBadgeEl.textContent = APP_VERSION;
   var INVEST_RE = /(股市|股票|台股|美股|ETF|基金|投資|期貨|當沖|加密貨幣|比特幣|虛擬幣|買賣|進場|出場|持股|虧損|賺賠|融資|券商)/i;
@@ -2728,7 +2729,7 @@ body {
   }
 })();
 </script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v20.2.0</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v20.3.0</div>
 <div id="json-backup-pill" style="position:fixed;left:10px;bottom:10px;z-index:7999;display:inline-flex;align-items:center;gap:4px;font-family:system-ui,'Noto Sans TC',sans-serif"><button type="button" id="jb-exp" style="padding:3px 8px;border-radius:999px;border:1px solid #1b5e3c;background:#1b5e3c;color:#fff;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)">📤 匯出JSON</button><label style="padding:3px 8px;border-radius:999px;border:1px solid rgba(110,95,75,.3);background:rgba(255,253,248,.92);color:#4a3f35;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)">📥 匯入JSON<input type="file" id="jb-imp" accept=".json,application/json" style="display:none"></label></div>
 <style>@media print{#json-backup-pill,#app-ver-pill{display:none!important}}</style>
 <script>(function(){var APP="pppchin6",NAME="數字易經";var skip=function(k){return /gate|xian-apps-gate|xian-apps-share/i.test(k);};var eb=document.getElementById("jb-exp"),ib=document.getElementById("jb-imp");if(eb)eb.addEventListener("click",function(){try{var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&!skip(k))d[k]=localStorage.getItem(k);}var t=new Date(),ymd=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");var blob=new Blob([JSON.stringify({app:APP,exportedAt:ymd,storage:d},null,2)],{type:"application/json;charset=utf-8"});var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=NAME+"備份-"+ymd+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},1000);}catch(ex){alert("匯出失敗，請稍後再試。");}});if(ib)ib.addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result||""));if(!j||typeof j!=="object"||!j.storage||typeof j.storage!=="object"){alert("這不是有效的 "+NAME+" JSON 備份檔。");return;}var cnt=0;Object.keys(j.storage).forEach(function(k){if(!skip(k)&&j.storage[k]!=null){localStorage.setItem(k,String(j.storage[k]));cnt++;}});alert("已匯入 "+cnt+" 項備份資料，頁面將自動重新整理！");location.reload();}catch(ex){alert("讀取 JSON 檔失敗，請確認檔案格式。");}e.target.value="";};r.readAsText(f,"utf-8");});})();</script>
